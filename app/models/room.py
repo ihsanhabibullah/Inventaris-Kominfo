@@ -67,11 +67,12 @@ class Room(db.Model):
         foreign_keys="User.room_id"
     )
 
+    # Relasi satu ruangan dengan banyak aset
+    assets = db.relationship(
+        "Asset",
+        back_populates="room",
+        lazy="select"
+    )
+
     def __repr__(self):
         return f"<Room {self.room_code}: {self.room_name}>"
-
-assets = db.relationship(
-    "Asset",
-    back_populates="room",
-    lazy="select"
-)

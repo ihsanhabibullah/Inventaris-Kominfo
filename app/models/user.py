@@ -2,6 +2,7 @@
 from flask_login import UserMixin
 from sqlalchemy.dialects import mysql
 from sqlalchemy import func
+from werkzeug.security import generate_password_hash, check_password_hash
 
 from app.extensions import db
 
@@ -74,6 +75,17 @@ class User(UserMixin, db.Model):
         back_populates="assigned_user",
         foreign_keys=[room_id]
     )
+
+    # Membuat password hash
+    def set_password(self, password):
+        self.password_hash = generate_password_hash(password)
+
+    # Memverifikasi password
+    def check_password(self, password):
+        return check_password_hash(
+            self.password_hash,
+            password
+        )
 
     def __repr__(self):
         return f"<User {self.username}: {self.role}>"

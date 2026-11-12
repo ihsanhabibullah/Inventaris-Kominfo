@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <title>Dashboard - Inventaris Kominfo</title>
+</head>
+<body>
+
+    <h1>Login Berhasil</h1>
+
+    <p>Nama: {{ user.full_name }}</p>
+    <p>Username: {{ user.username }}</p>
+    <p>Role: {{ user.role }}</p>
+
+    <form method="POST" action="{{ url_for('auth.logout') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button type="submit">Logout</button>
+    </form>
+
+</body>
+</html>
