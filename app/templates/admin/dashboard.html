@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard Admin | Inventaris Kominfo{% endblock %}
+
+{% block content %}
+<section class="page-heading">
+    <div>
+        <span class="page-eyebrow">ADMINISTRATOR WORKSPACE</span>
+        <h1>Dashboard</h1>
+        <p>Selamat datang, {{ current_user.full_name }}. Pantau pengelolaan inventaris dari sini.</p>
+    </div>
+    <div class="page-context">
+        <span class="context-icon"><i class="fa-solid fa-shield-halved"></i></span>
+        <span>
+            <small>Hak akses</small>
+            <strong>Administrator</strong>
+        </span>
+    </div>
+</section>
+
+<section class="row g-3 g-xl-4 dashboard-stats">
+    <div class="col-md-6 col-xl-3">
+        <article class="stat-card stat-card--blue">
+            <div class="stat-card-top">
+                <span class="stat-icon"><i class="fa-solid fa-boxes-stacked"></i></span>
+                <span class="stat-caption">INVENTARIS</span>
+            </div>
+            <p>Total Aset</p>
+            <h2>—</h2>
+            <small>Menunggu integrasi data aset</small>
+        </article>
+    </div>
+    <div class="col-md-6 col-xl-3">
+        <article class="stat-card stat-card--teal">
+            <div class="stat-card-top">
+                <span class="stat-icon"><i class="fa-solid fa-door-open"></i></span>
+                <span class="stat-caption">LOKASI</span>
+            </div>
+            <p>Total Ruangan</p>
+            <h2>—</h2>
+            <small>Menunggu integrasi data ruangan</small>
+        </article>
+    </div>
+    <div class="col-md-6 col-xl-3">
+        <article class="stat-card stat-card--steel">
+            <div class="stat-card-top">
+                <span class="stat-icon"><i class="fa-solid fa-users"></i></span>
+                <span class="stat-caption">PENGGUNA</span>
+            </div>
+            <p>Total Staff</p>
+            <h2>—</h2>
+            <small>Menunggu integrasi data pengguna</small>
+        </article>
+    </div>
+    <div class="col-md-6 col-xl-3">
+        <article class="stat-card stat-card--amber">
+            <div class="stat-card-top">
+                <span class="stat-icon"><i class="fa-solid fa-clipboard-list"></i></span>
+                <span class="stat-caption">TRANSAKSI</span>
+            </div>
+            <p>Permintaan Pending</p>
+            <h2>—</h2>
+            <small>Menunggu integrasi data permintaan</small>
+        </article>
+    </div>
+</section>
+
+<section class="content-panel mt-4">
+    <div class="panel-heading">
+        <div>
+            <span class="panel-eyebrow">RINGKASAN SISTEM</span>
+            <h2>Selamat bekerja</h2>
+            <p>Modul pengelolaan akan diaktifkan bertahap setelah setiap proses bisnis selesai diuji.</p>
+        </div>
+        <span class="panel-heading-icon"><i class="fa-solid fa-chart-line"></i></span>
+    </div>
+    <div class="notice-strip">
+        <i class="fa-solid fa-circle-info"></i>
+        <span>Angka statistik belum ditampilkan karena dashboard belum dihubungkan ke query database.</span>
+    </div>
+</section>
+{% endblock %}

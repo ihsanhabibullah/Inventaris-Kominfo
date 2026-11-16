@@ -1,0 +1,36 @@
+<header class="top-navbar">
+    <div class="navbar-start">
+        <button class="mobile-menu-toggle"
+                type="button"
+                aria-label="Buka navigasi"
+                aria-controls="appSidebar"
+                aria-expanded="false"
+                data-sidebar-toggle>
+            <i class="fa-solid fa-bars"></i>
+        </button>
+
+        <div class="navbar-heading">
+            <span class="navbar-kicker">SISTEM INFORMASI</span>
+            <strong>Manajemen Inventaris</strong>
+            <small>Dinas Komunikasi dan Informatika</small>
+        </div>
+    </div>
+
+    <div class="navbar-actions">
+        <div class="navbar-user">
+            <span class="navbar-avatar"><i class="fa-solid fa-user"></i></span>
+            <span class="navbar-user-copy">
+                <strong>{{ current_user.full_name }}</strong>
+                <small>{{ current_user.role|capitalize }}</small>
+            </span>
+        </div>
+
+        <form method="POST" action="{{ url_for('auth.logout') }}" class="logout-form">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button type="submit" class="btn-logout">
+                <i class="fa-solid fa-arrow-right-from-bracket"></i>
+                <span>Keluar</span>
+            </button>
+        </form>
+    </div>
+</header>

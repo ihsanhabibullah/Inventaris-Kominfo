@@ -1,0 +1,101 @@
+<aside class="app-sidebar" id="appSidebar">
+    <div class="sidebar-header">
+        <a class="brand" href="{{ url_for('index') }}">
+            <span class="brand-mark"><i class="fa-solid fa-cubes-stacked"></i></span>
+            <span class="brand-copy">
+                <strong>INVENTARIS</strong>
+                <small>KOMINFO</small>
+            </span>
+        </a>
+
+        <button class="sidebar-close"
+                type="button"
+                aria-label="Tutup menu"
+                data-sidebar-close>
+            <i class="fa-solid fa-xmark"></i>
+        </button>
+    </div>
+
+    <div class="sidebar-profile">
+        <span class="profile-avatar"><i class="fa-solid fa-user"></i></span>
+        <span class="profile-copy">
+            <strong>{{ current_user.full_name }}</strong>
+            <small>{{ 'Administrator' if current_user.role == 'admin' else 'Staff' }}</small>
+        </span>
+        <span class="online-indicator" title="Sesi aktif"></span>
+    </div>
+
+    <nav class="sidebar-nav" aria-label="Navigasi utama">
+        {% if current_user.role == "admin" %}
+            <p class="nav-section-label">MENU UTAMA</p>
+
+            <a href="{{ url_for('admin.dashboard') }}"
+               class="sidebar-link {{ 'is-active' if request.endpoint == 'admin.dashboard' else '' }}"
+               {% if request.endpoint == 'admin.dashboard' %}aria-current="page"{% endif %}>
+                <i class="fa-solid fa-chart-pie"></i>
+                <span>Dashboard</span>
+            </a>
+
+            <p class="nav-section-label">MASTER DATA</p>
+
+            <span class="sidebar-link is-disabled" aria-disabled="true" title="Modul belum dibuat">
+                <i class="fa-solid fa-boxes-stacked"></i><span>Data Aset</span><em>Segera</em>
+            </span>
+            <span class="sidebar-link is-disabled" aria-disabled="true" title="Modul belum dibuat">
+                <i class="fa-solid fa-layer-group"></i><span>Jenis Barang</span><em>Segera</em>
+            </span>
+            <span class="sidebar-link is-disabled" aria-disabled="true" title="Modul belum dibuat">
+                <i class="fa-solid fa-tags"></i><span>Kategori</span><em>Segera</em>
+            </span>
+            <span class="sidebar-link is-disabled" aria-disabled="true" title="Modul belum dibuat">
+                <i class="fa-solid fa-door-open"></i><span>Ruangan</span><em>Segera</em>
+            </span>
+            <span class="sidebar-link is-disabled" aria-disabled="true" title="Modul belum dibuat">
+                <i class="fa-solid fa-users"></i><span>Pengguna</span><em>Segera</em>
+            </span>
+
+            <p class="nav-section-label">OPERASIONAL</p>
+            <span class="sidebar-link is-disabled" aria-disabled="true" title="Modul belum dibuat">
+                <i class="fa-solid fa-arrows-rotate"></i><span>Permintaan Aset</span><em>Segera</em>
+            </span>
+            <span class="sidebar-link is-disabled" aria-disabled="true" title="Modul belum dibuat">
+                <i class="fa-solid fa-clock-rotate-left"></i><span>Riwayat Transaksi</span><em>Segera</em>
+            </span>
+            <span class="sidebar-link is-disabled" aria-disabled="true" title="Modul belum dibuat">
+                <i class="fa-solid fa-chart-column"></i><span>Laporan</span><em>Segera</em>
+            </span>
+
+        {% elif current_user.role == "staff" %}
+            <p class="nav-section-label">MENU UTAMA</p>
+
+            <a href="{{ url_for('staff.dashboard') }}"
+               class="sidebar-link {{ 'is-active' if request.endpoint == 'staff.dashboard' else '' }}"
+               {% if request.endpoint == 'staff.dashboard' %}aria-current="page"{% endif %}>
+                <i class="fa-solid fa-chart-pie"></i>
+                <span>Dashboard</span>
+            </a>
+
+            <p class="nav-section-label">INVENTARIS RUANGAN</p>
+            <span class="sidebar-link is-disabled" aria-disabled="true" title="Modul belum dibuat">
+                <i class="fa-solid fa-box"></i><span>Aset Ruangan</span><em>Segera</em>
+            </span>
+            <span class="sidebar-link is-disabled" aria-disabled="true" title="Modul belum dibuat">
+                <i class="fa-solid fa-paper-plane"></i><span>Permintaan Aset</span><em>Segera</em>
+            </span>
+            <span class="sidebar-link is-disabled" aria-disabled="true" title="Modul belum dibuat">
+                <i class="fa-solid fa-arrow-rotate-left"></i><span>Pengembalian</span><em>Segera</em>
+            </span>
+            <span class="sidebar-link is-disabled" aria-disabled="true" title="Modul belum dibuat">
+                <i class="fa-solid fa-clock-rotate-left"></i><span>Riwayat</span><em>Segera</em>
+            </span>
+        {% endif %}
+    </nav>
+
+    <div class="sidebar-footer">
+        <span class="sidebar-footer-icon"><i class="fa-solid fa-shield-halved"></i></span>
+        <span>
+            <strong>Akses Terproteksi</strong>
+            <small>Hak akses {{ current_user.role|capitalize }}</small>
+        </span>
+    </div>
+</aside>

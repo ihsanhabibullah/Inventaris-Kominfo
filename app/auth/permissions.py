@@ -1,15 +1,9 @@
-
 from functools import wraps
-
 from flask import abort
 from flask_login import current_user, login_required
 
 
 def role_required(*allowed_roles):
-    """
-    Membatasi akses endpoint berdasarkan role pengguna.
-    """
-
     def decorator(view_function):
 
         @wraps(view_function)
