@@ -1,0 +1,263 @@
+
+{% extends "base.html" %}
+
+{% block title %}Manajemen Aset | Inventaris Kominfo{% endblock %}
+
+{% block content %}
+
+<div class="container-fluid py-4">
+
+    <!-- PAGE HEADING -->
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+
+        <div>
+            <span class="text-primary fw-semibold small">
+                MASTER DATA
+            </span>
+
+            <h2 class="fw-bold mb-1">
+                Manajemen Aset
+            </h2>
+
+            <p class="text-muted mb-0">
+                Kelola unit aset fisik yang tercatat dalam inventaris.
+            </p>
+        </div>
+
+        <a href="{{ url_for('admin.create_asset') }}"
+           class="btn btn-primary">
+
+            <i class="fa-solid fa-plus me-2"></i>
+            Tambah Aset
+
+        </a>
+
+    </div>
+
+
+    <!-- ASSET TABLE -->
+    <div class="card border-0 shadow-sm">
+
+        <div class="card-body">
+
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+
+                <div>
+                    <h5 class="fw-semibold mb-1">
+                        <i class="fa-solid fa-boxes-stacked me-2 text-primary"></i>
+                        Daftar Aset
+                    </h5>
+
+                    <p class="text-muted small mb-0">
+                        Seluruh unit aset fisik yang terdaftar dalam sistem.
+                    </p>
+                </div>
+
+                <span class="badge bg-primary rounded-pill px-3 py-2">
+                    {{ assets|length }} Aset
+                </span>
+
+            </div>
+
+
+            <div class="table-responsive">
+
+                <table class="table table-hover align-middle">
+
+                    <thead class="table-light">
+                        <tr>
+                            <th>No.</th>
+                            <th>Nomor Inventaris</th>
+                            <th>Nama Barang</th>
+                            <th>Kategori</th>
+                            <th>Nomor Seri</th>
+                            <th>Lokasi</th>
+                            <th>Kondisi</th>
+                            <th>Status</th>
+                            <th class="text-center">Aksi</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for asset in assets %}
+
+                        <tr>
+
+                            <td>{{ loop.index }}</td>
+
+                            <td>
+                                <span class="fw-semibold text-primary">
+                                    {{ asset.inventory_number }}
+                                </span>
+                            </td>
+
+                            <td class="fw-semibold">
+
+                                <i class="fa-solid fa-box text-primary me-2"></i>
+
+                                {{ asset.item.item_name if asset.item else '-' }}
+
+                            </td>
+
+                            <td>
+                                {{ asset.item.category.category_name
+                                   if asset.item and asset.item.category
+                                   else '-' }}
+                            </td>
+
+                            <td>
+                                {{ asset.serial_number or '-' }}
+                            </td>
+
+                            <td>
+                                <i class="fa-solid fa-location-dot text-muted me-1"></i>
+
+                                {{ asset.room.room_name
+                                   if asset.room else 'Tidak ada lokasi' }}
+                            </td>
+
+                            <!-- CONDITION -->
+                            <td>
+
+                                {% if asset.condition_status == "good" %}
+
+                                    <span class="badge bg-success-subtle text-success rounded-pill px-3 py-2">
+                                        Baik
+                                    </span>
+
+                                {% elif asset.condition_status == "needs_repair" %}
+
+                                    <span class="badge bg-warning-subtle text-warning-emphasis rounded-pill px-3 py-2">
+                                        Perlu Diperbaiki
+                                    </span>
+
+                                {% elif asset.condition_status == "unusable" %}
+
+                                    <span class="badge bg-danger-subtle text-danger rounded-pill px-3 py-2">
+                                        Tidak Dapat Digunakan
+                                    </span>
+
+                                {% else %}
+
+                                    <span class="badge bg-secondary-subtle text-secondary rounded-pill px-3 py-2">
+                                        Tidak Diketahui
+                                    </span>
+
+                                {% endif %}
+
+                            </td>
+
+                            <!-- ASSET STATUS -->
+                            <td>
+
+                                {% if asset.asset_status == "ACTIVE" %}
+
+                                    <span class="badge bg-success-subtle text-success rounded-pill px-3 py-2">
+                                        Aktif
+                                    </span>
+
+                                {% else %}
+
+                                    <span class="badge bg-secondary-subtle text-secondary rounded-pill px-3 py-2">
+                                        Dihapuskan
+                                    </span>
+
+                                {% endif %}
+
+                            </td>
+
+                            <!-- ACTION -->
+                            <td>
+
+                                <div class="d-flex justify-content-center gap-2">
+
+                                    <!-- EDIT -->
+                                    <a href="{{ url_for('admin.edit_asset', asset_id=asset.id) }}"
+                                       class="btn btn-sm btn-outline-primary"
+                                       title="Edit Aset"> Edit
+
+                                        <i class="fa-solid fa-pen-to-square"></i>
+
+                                    </a>
+
+                                    <!-- DEACTIVATE -->
+                                    {% if asset.asset_status == "ACTIVE" %}
+
+                                        <form method="POST"
+                                              action="{{ url_for('admin.deactivate_asset', asset_id=asset.id) }}"
+                                              onsubmit="return confirm('Apakah kamu yakin ingin menonaktifkan aset ini? Status aset akan berubah menjadi DISPOSED.');">
+
+                                            <input type="hidden"
+                                                   name="csrf_token"
+                                                   value="{{ csrf_token() }}">
+
+                                            <button type="submit"
+                                                    class="btn btn-sm btn-outline-danger"
+                                                    title="Nonaktifkan Aset"> Nonaktifkan
+
+                                                <i class="fa-solid fa-ban"></i>
+
+                                            </button>
+
+                                        </form>
+
+                                    {% else %}
+
+                                        <span class="btn btn-sm btn-outline-secondary disabled"
+                                              title="Aset sudah dinonaktifkan">
+
+                                            <i class="fa-solid fa-lock"></i>
+
+                                        </span>
+
+                                    {% endif %}
+
+                                </div>
+
+                            </td>
+
+                        </tr>
+
+                        {% else %}
+
+                        <tr>
+                            <td colspan="9"
+                                class="text-center text-muted py-5">
+
+                                <i class="fa-solid fa-box-open fs-2 mb-3 d-block"></i>
+
+                                <h6 class="fw-semibold">
+                                    Belum Ada Aset
+                                </h6>
+
+                                <p class="small mb-3">
+                                    Belum ada unit aset fisik yang terdaftar.
+                                </p>
+
+                                <a href="{{ url_for('admin.create_asset') }}"
+                                   class="btn btn-sm btn-primary">
+
+                                    <i class="fa-solid fa-plus me-1"></i>
+                                    Tambah Aset Pertama
+
+                                </a>
+
+                            </td>
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

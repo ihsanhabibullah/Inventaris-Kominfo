@@ -74,7 +74,10 @@ class Asset(db.Model):
         server_default="ACTIVE"
     )
 
-    notes = db.Column(db.Text, nullable=True)
+    notes = db.Column(
+        db.Text,
+        nullable=True
+    )
 
     created_at = db.Column(
         db.DateTime,
@@ -89,13 +92,11 @@ class Asset(db.Model):
         onupdate=func.current_timestamp()
     )
 
-    # Relasi dengan jenis barang
     item = db.relationship(
         "Item",
         back_populates="assets"
     )
 
-    # Relasi dengan ruangan
     room = db.relationship(
         "Room",
         back_populates="assets"

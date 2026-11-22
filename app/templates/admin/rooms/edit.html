@@ -1,0 +1,169 @@
+
+{% extends "base.html" %}
+
+{% block title %}Edit Ruangan | Inventaris Kominfo{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+
+    <!-- PAGE HEADING -->
+    <div class="page-heading">
+        <div>
+            <span class="page-eyebrow">MASTER DATA / RUANGAN</span>
+            <h1>Edit Ruangan</h1>
+            <p>
+                Perbarui informasi ruangan yang sudah terdaftar
+                dalam sistem inventaris.
+            </p>
+        </div>
+
+        <a href="{{ url_for('admin.rooms') }}"
+           class="btn btn-light border">
+            <i class="fa-solid fa-arrow-left me-2"></i>
+            Kembali
+        </a>
+    </div>
+
+    <!-- FORM PANEL -->
+    <div class="content-panel">
+
+        <div class="panel-heading">
+            <div>
+                <span class="panel-eyebrow">FORMULIR RUANGAN</span>
+                <h2>Informasi Ruangan</h2>
+                <p>
+                    Periksa kembali informasi sebelum menyimpan perubahan.
+                </p>
+            </div>
+
+            <div class="panel-heading-icon">
+                <i class="fa-solid fa-pen-to-square"></i>
+            </div>
+        </div>
+
+        <!-- ROOM INFORMATION -->
+        <div class="notice-strip mb-4">
+            <i class="fa-solid fa-circle-info"></i>
+            <span>
+                Kamu sedang mengedit ruangan
+                <strong>{{ room.room_name }}</strong>
+                dengan kode
+                <strong>{{ room.room_code }}</strong>.
+                Tipe ruangan tidak dapat diubah melalui formulir ini.
+            </span>
+        </div>
+
+        <!-- FORM -->
+        <form method="POST"
+              action="{{ url_for('admin.edit_room', room_id=room.id) }}"
+              novalidate>
+
+            {{ form.hidden_tag() }}
+
+            <div class="row g-4">
+
+                <!-- ROOM CODE -->
+                <div class="col-md-6">
+
+                    {{ form.room_code.label(class="form-label fw-semibold") }}
+
+                    {{ form.room_code(
+                        class="form-control" ~
+                        (" is-invalid" if form.room_code.errors else ""),
+                        placeholder="Contoh: RUANG-IT-01",
+                        maxlength="20",
+                        autocomplete="off"
+                    ) }}
+
+                    {% if form.room_code.errors %}
+                        <div class="invalid-feedback d-block">
+                            {% for error in form.room_code.errors %}
+                                <div>{{ error }}</div>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <div class="form-text">
+                            Maksimal 20 karakter. Kode akan disimpan
+                            menggunakan huruf kapital.
+                        </div>
+                    {% endif %}
+
+                </div>
+
+                <!-- ROOM NAME -->
+                <div class="col-md-6">
+
+                    {{ form.room_name.label(class="form-label fw-semibold") }}
+
+                    {{ form.room_name(
+                        class="form-control" ~
+                        (" is-invalid" if form.room_name.errors else ""),
+                        placeholder="Contoh: Ruang Administrasi",
+                        maxlength="100"
+                    ) }}
+
+                    {% if form.room_name.errors %}
+                        <div class="invalid-feedback d-block">
+                            {% for error in form.room_name.errors %}
+                                <div>{{ error }}</div>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <div class="form-text">
+                            Nama ruangan maksimal 100 karakter.
+                        </div>
+                    {% endif %}
+
+                </div>
+
+                <!-- DESCRIPTION -->
+                <div class="col-12">
+
+                    {{ form.description.label(class="form-label fw-semibold") }}
+
+                    {{ form.description(
+                        class="form-control" ~
+                        (" is-invalid" if form.description.errors else ""),
+                        rows="4",
+                        placeholder="Tuliskan keterangan tambahan mengenai ruangan..."
+                    ) }}
+
+                    {% if form.description.errors %}
+                        <div class="invalid-feedback d-block">
+                            {% for error in form.description.errors %}
+                                <div>{{ error }}</div>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <div class="form-text">
+                            Opsional. Maksimal 1000 karakter.
+                        </div>
+                    {% endif %}
+
+                </div>
+
+            </div>
+
+            <hr class="my-4">
+
+            <!-- ACTION BUTTONS -->
+            <div class="d-flex flex-wrap justify-content-end gap-2">
+
+                <a href="{{ url_for('admin.rooms') }}"
+                   class="btn btn-light border px-4">
+                    Batal
+                </a>
+
+                <button type="submit" class="btn btn-primary px-4">
+                    <i class="fa-solid fa-floppy-disk me-2"></i>
+                    Simpan Perubahan
+                </button>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+{% endblock %}

@@ -1,0 +1,182 @@
+
+{% extends "base.html" %}
+
+{% block title %}Edit Aset{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+
+    <!-- PAGE HEADER -->
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+        <div>
+            <h4 class="fw-bold mb-1">
+                <i class="fas fa-edit text-primary me-2"></i>
+                Edit Data Aset
+            </h4>
+            <p class="text-muted mb-0">
+                Perbarui informasi aset inventaris.
+            </p>
+        </div>
+
+        <a href="{{ url_for('admin.assets') }}"
+           class="btn btn-outline-secondary">
+            <i class="fas fa-arrow-left me-1"></i>
+            Kembali
+        </a>
+    </div>
+
+    <!-- ASSET INFORMATION -->
+    <div class="card border-0 shadow-sm mb-4">
+        <div class="card-body">
+            <div class="row g-3">
+
+                <div class="col-md-4">
+                    <small class="text-muted d-block">Nomor Inventaris</small>
+                    <span class="fw-semibold">
+                        {{ asset.inventory_number }}
+                    </span>
+                </div>
+
+                <div class="col-md-4">
+                    <small class="text-muted d-block">Lokasi Saat Ini</small>
+                    <span class="fw-semibold">
+                        {{ asset.room.room_name if asset.room else 'Tidak diketahui' }}
+                    </span>
+                </div>
+
+                <div class="col-md-4">
+                    <small class="text-muted d-block">Status Aset</small>
+                    {% if asset.asset_status == 'ACTIVE' %}
+                        <span class="badge bg-success">Aktif</span>
+                    {% else %}
+                        <span class="badge bg-secondary">Dihapuskan</span>
+                    {% endif %}
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- EDIT FORM -->
+    <div class="card border-0 shadow-sm">
+
+        <div class="card-header bg-white py-3">
+            <h6 class="fw-bold mb-0">
+                <i class="fas fa-box-open text-primary me-2"></i>
+                Informasi Aset
+            </h6>
+        </div>
+
+        <div class="card-body p-4">
+
+            <form method="POST">
+                {{ form.hidden_tag() }}
+
+                <div class="row g-4">
+
+                    <!-- NOMOR INVENTARIS -->
+                    <div class="col-md-6">
+                        {{ form.inventory_number.label(class="form-label fw-semibold") }}
+
+                        {{ form.inventory_number(
+                            class="form-control" ~
+                            (" is-invalid" if form.inventory_number.errors else "")
+                        ) }}
+
+                        {% for error in form.inventory_number.errors %}
+                            <div class="invalid-feedback">
+                                {{ error }}
+                            </div>
+                        {% endfor %}
+                    </div>
+
+                    <!-- JENIS BARANG -->
+                    <div class="col-md-6">
+                        {{ form.item_id.label(class="form-label fw-semibold") }}
+
+                        {{ form.item_id(
+                            class="form-select" ~
+                            (" is-invalid" if form.item_id.errors else "")
+                        ) }}
+
+                        {% for error in form.item_id.errors %}
+                            <div class="invalid-feedback">
+                                {{ error }}
+                            </div>
+                        {% endfor %}
+                    </div>
+
+                    <!-- NOMOR SERI -->
+                    <div class="col-md-6">
+                        {{ form.serial_number.label(class="form-label fw-semibold") }}
+
+                        {{ form.serial_number(
+                            class="form-control" ~
+                            (" is-invalid" if form.serial_number.errors else "")
+                        ) }}
+
+                        {% for error in form.serial_number.errors %}
+                            <div class="invalid-feedback">
+                                {{ error }}
+                            </div>
+                        {% endfor %}
+                    </div>
+
+                    <!-- KONDISI ASET -->
+                    <div class="col-md-6">
+                        {{ form.condition_status.label(class="form-label fw-semibold") }}
+
+                        {{ form.condition_status(
+                            class="form-select" ~
+                            (" is-invalid" if form.condition_status.errors else "")
+                        ) }}
+
+                        {% for error in form.condition_status.errors %}
+                            <div class="invalid-feedback">
+                                {{ error }}
+                            </div>
+                        {% endfor %}
+                    </div>
+
+                    <!-- CATATAN -->
+                    <div class="col-12">
+                        {{ form.notes.label(class="form-label fw-semibold") }}
+
+                        {{ form.notes(
+                            class="form-control" ~
+                            (" is-invalid" if form.notes.errors else ""),
+                            rows="4"
+                        ) }}
+
+                        {% for error in form.notes.errors %}
+                            <div class="invalid-feedback">
+                                {{ error }}
+                            </div>
+                        {% endfor %}
+                    </div>
+
+                </div>
+
+                <hr class="my-4">
+
+                <div class="d-flex justify-content-end gap-2">
+
+                    <a href="{{ url_for('admin.assets') }}"
+                       class="btn btn-light border">
+                        Batal
+                    </a>
+
+                    {{ form.submit(
+                        class="btn btn-primary",
+                        value="Simpan Perubahan"
+                    ) }}
+
+                </div>
+
+            </form>
+
+        </div>
+    </div>
+
+</div>
+{% endblock %}

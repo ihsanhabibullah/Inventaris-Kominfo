@@ -1,0 +1,183 @@
+
+{% extends "base.html" %}
+
+{% block title %}Edit Barang | Inventaris Kominfo{% endblock %}
+
+{% block content %}
+
+<div class="container-fluid py-4">
+
+    <!-- PAGE HEADING -->
+    <div class="mb-4">
+
+        <span class="text-primary fw-semibold small">
+            MASTER DATA
+        </span>
+
+        <h2 class="fw-bold mb-1">
+            Edit Barang
+        </h2>
+
+        <p class="text-muted mb-0">
+            Perbarui informasi barang yang terdaftar dalam sistem.
+        </p>
+
+    </div>
+
+    <!-- FORM CARD -->
+    <div class="card border-0 shadow-sm">
+
+        <div class="card-body p-4">
+
+            <div class="mb-4">
+
+                <h5 class="fw-semibold mb-1">
+                    <i class="fa-solid fa-pen-to-square text-primary me-2"></i>
+                    Form Edit Barang
+                </h5>
+
+                <p class="text-muted small mb-0">
+                    Barang: {{ item.item_name }}
+                </p>
+
+            </div>
+
+            <form method="POST">
+
+                {{ form.hidden_tag() }}
+
+                <!-- KODE BARANG -->
+                <div class="mb-3">
+
+                    {{ form.item_code.label(class="form-label fw-semibold") }}
+
+                    {{ form.item_code(
+                        class="form-control",
+                        placeholder="Contoh: BRG-001"
+                    ) }}
+
+                    {% for error in form.item_code.errors %}
+                        <div class="text-danger small mt-1">
+                            {{ error }}
+                        </div>
+                    {% endfor %}
+
+                </div>
+
+                <!-- NAMA BARANG -->
+                <div class="mb-3">
+
+                    {{ form.item_name.label(class="form-label fw-semibold") }}
+
+                    {{ form.item_name(
+                        class="form-control",
+                        placeholder="Masukkan nama barang"
+                    ) }}
+
+                    {% for error in form.item_name.errors %}
+                        <div class="text-danger small mt-1">
+                            {{ error }}
+                        </div>
+                    {% endfor %}
+
+                </div>
+
+                <!-- KATEGORI -->
+                <div class="mb-3">
+
+                    {{ form.category_id.label(class="form-label fw-semibold") }}
+
+                    {{ form.category_id(class="form-select") }}
+
+                    {% for error in form.category_id.errors %}
+                        <div class="text-danger small mt-1">
+                            {{ error }}
+                        </div>
+                    {% endfor %}
+
+                </div>
+
+                <!-- MEREK -->
+                <div class="mb-3">
+
+                    {{ form.brand.label(class="form-label fw-semibold") }}
+
+                    {{ form.brand(
+                        class="form-control",
+                        placeholder="Masukkan merek barang"
+                    ) }}
+
+                    {% for error in form.brand.errors %}
+                        <div class="text-danger small mt-1">
+                            {{ error }}
+                        </div>
+                    {% endfor %}
+
+                </div>
+
+                <!-- MODEL -->
+                <div class="mb-3">
+
+                    {{ form.model.label(class="form-label fw-semibold") }}
+
+                    {{ form.model(
+                        class="form-control",
+                        placeholder="Masukkan model barang"
+                    ) }}
+
+                    {% for error in form.model.errors %}
+                        <div class="text-danger small mt-1">
+                            {{ error }}
+                        </div>
+                    {% endfor %}
+
+                </div>
+
+                <!-- DESKRIPSI -->
+                <div class="mb-4">
+
+                    {{ form.description.label(class="form-label fw-semibold") }}
+
+                    {{ form.description(
+                        class="form-control",
+                        rows="4",
+                        placeholder="Masukkan deskripsi barang"
+                    ) }}
+
+                    {% for error in form.description.errors %}
+                        <div class="text-danger small mt-1">
+                            {{ error }}
+                        </div>
+                    {% endfor %}
+
+                </div>
+
+                <!-- ACTION BUTTONS -->
+                <div class="d-flex flex-wrap gap-2">
+
+                    <button type="submit" class="btn btn-primary">
+
+                        <i class="fa-solid fa-floppy-disk me-2"></i>
+                        Perbarui Barang
+
+                    </button>
+
+                    <a href="{{ url_for('admin.items') }}"
+                       class="btn btn-light border">
+
+                        <i class="fa-solid fa-arrow-left me-2"></i>
+                        Kembali
+
+                    </a>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

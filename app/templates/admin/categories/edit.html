@@ -1,0 +1,183 @@
+
+{% extends "base.html" %}
+
+{% block title %}Edit Kategori | Inventaris Kominfo{% endblock %}
+
+{% block content %}
+
+<div class="container-fluid py-4">
+
+    <!-- PAGE HEADING -->
+    <div class="mb-4">
+
+        <span class="text-primary fw-semibold small">
+            MASTER DATA / KATEGORI
+        </span>
+
+        <h2 class="fw-bold mb-1">
+            Edit Kategori
+        </h2>
+
+        <p class="text-muted mb-0">
+            Perbarui informasi kategori barang inventaris.
+        </p>
+
+    </div>
+
+
+    <!-- FLASH MESSAGES -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            {% for category, message in messages %}
+
+                <div class="alert alert-{{ category }} alert-dismissible fade show"
+                     role="alert">
+
+                    {{ message }}
+
+                    <button type="button"
+                            class="btn-close"
+                            data-bs-dismiss="alert"
+                            aria-label="Close">
+                    </button>
+
+                </div>
+
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+
+
+    <!-- FORM CARD -->
+    <div class="card border-0 shadow-sm">
+
+        <div class="card-header bg-white py-3">
+
+            <h5 class="fw-semibold mb-0">
+
+                <i class="fa-solid fa-pen-to-square text-primary me-2"></i>
+
+                Perbarui Informasi Kategori
+
+            </h5>
+
+        </div>
+
+
+        <div class="card-body p-4">
+
+            <form method="POST">
+
+                {{ form.hidden_tag() }}
+
+                <div class="row g-4">
+
+
+                    <!-- CATEGORY NAME -->
+                    <div class="col-12">
+
+                        {{ form.category_name.label(
+                            class="form-label fw-semibold"
+                        ) }}
+
+                        {{ form.category_name(
+                            class="form-control" ~
+                            (" is-invalid" if form.category_name.errors else ""),
+                            placeholder="Contoh: Elektronik",
+                            maxlength="100"
+                        ) }}
+
+                        {% if form.category_name.errors %}
+
+                            <div class="invalid-feedback d-block">
+
+                                {% for error in form.category_name.errors %}
+                                    <div>{{ error }}</div>
+                                {% endfor %}
+
+                            </div>
+
+                        {% else %}
+
+                            <div class="form-text">
+                                Nama kategori maksimal 100 karakter.
+                            </div>
+
+                        {% endif %}
+
+                    </div>
+
+
+                    <!-- DESCRIPTION -->
+                    <div class="col-12">
+
+                        {{ form.description.label(
+                            class="form-label fw-semibold"
+                        ) }}
+
+                        {{ form.description(
+                            class="form-control" ~
+                            (" is-invalid" if form.description.errors else ""),
+                            rows="4",
+                            placeholder="Tuliskan keterangan mengenai kategori..."
+                        ) }}
+
+                        {% if form.description.errors %}
+
+                            <div class="invalid-feedback d-block">
+
+                                {% for error in form.description.errors %}
+                                    <div>{{ error }}</div>
+                                {% endfor %}
+
+                            </div>
+
+                        {% else %}
+
+                            <div class="form-text">
+                                Opsional. Maksimal 1000 karakter.
+                            </div>
+
+                        {% endif %}
+
+                    </div>
+
+                </div>
+
+
+                <hr class="my-4">
+
+
+                <!-- ACTION BUTTONS -->
+                <div class="d-flex flex-wrap justify-content-between gap-2">
+
+                    <a href="{{ url_for('admin.categories') }}"
+                       class="btn btn-light border px-4">
+
+                        <i class="fa-solid fa-arrow-left me-2"></i>
+
+                        Kembali
+
+                    </a>
+
+
+                    <button type="submit"
+                            class="btn btn-primary px-4">
+
+                        <i class="fa-solid fa-floppy-disk me-2"></i>
+
+                        Simpan Perubahan
+
+                    </button>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

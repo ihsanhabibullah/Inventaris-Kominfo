@@ -1,0 +1,268 @@
+
+{% extends "base.html" %}
+
+{% block title %}Manajemen Staff | Inventaris Kominfo{% endblock %}
+
+{% block content %}
+
+<div class="container-fluid py-4">
+
+    <!-- PAGE HEADING -->
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+
+        <div>
+            <span class="text-primary fw-semibold small">
+                MASTER DATA
+            </span>
+
+            <h3 class="fw-bold mb-1">
+                Manajemen Staff
+            </h3>
+
+            <p class="text-muted mb-0">
+                Kelola akun staff dan penempatan ruangan.
+            </p>
+        </div>
+
+        <a href="{{ url_for('admin.create_staff') }}"
+           class="btn btn-primary px-4">
+
+            <i class="fa-solid fa-user-plus me-2"></i>
+            Tambah Staff
+
+        </a>
+
+    </div>
+
+
+    <!-- STAFF TABLE CARD -->
+    <div class="card border-0 shadow-sm">
+
+        <div class="card-header bg-white border-0 py-3">
+
+            <div class="d-flex justify-content-between align-items-center">
+
+                <h5 class="fw-bold mb-0">
+                    <i class="fa-solid fa-users text-primary me-2"></i>
+                    Daftar Staff
+                </h5>
+
+                <span class="badge bg-primary-subtle text-primary px-3 py-2">
+                    {{ staffs|length }} Staff
+                </span>
+
+            </div>
+
+        </div>
+
+
+        <div class="card-body p-0">
+
+            <div class="table-responsive">
+
+                <table class="table table-hover align-middle mb-0">
+
+                    <thead class="table-light">
+
+                        <tr>
+                            <th class="ps-4">No</th>
+                            <th>Nama Lengkap</th>
+                            <th>Username</th>
+                            <th>Ruangan</th>
+                            <th>Status</th>
+                            <th>Tanggal Dibuat</th>
+                            <th class="text-center">Action</th>
+                        </tr>
+
+                    </thead>
+
+
+                    <tbody>
+
+                        {% for staff in staffs %}
+
+                        <tr>
+
+                            <!-- NUMBER -->
+                            <td class="ps-4 text-muted">
+                                {{ loop.index }}
+                            </td>
+
+
+                            <!-- FULL NAME -->
+                            <td>
+                                <div class="fw-semibold">
+                                    {{ staff.full_name }}
+                                </div>
+                            </td>
+
+
+                            <!-- USERNAME -->
+                            <td>
+                                <span class="text-muted">
+                                    {{ staff.username }}
+                                </span>
+                            </td>
+
+
+                            <!-- ROOM -->
+                            <td>
+
+                                {% if staff.room %}
+
+                                    <div class="fw-medium">
+                                        {{ staff.room.room_name }}
+                                    </div>
+
+                                    <small class="text-muted">
+                                        {{ staff.room.room_code }}
+                                    </small>
+
+                                {% else %}
+
+                                    <span class="text-danger">
+                                        Belum ada ruangan
+                                    </span>
+
+                                {% endif %}
+
+                            </td>
+
+
+                            <!-- STATUS -->
+                            <td>
+
+                                {% if staff.is_active %}
+
+                                    <span class="badge bg-success-subtle text-success px-3 py-2">
+                                        <i class="fa-solid fa-circle-check me-1"></i>
+                                        Aktif
+                                    </span>
+
+                                {% else %}
+
+                                    <span class="badge bg-danger-subtle text-danger px-3 py-2">
+                                        <i class="fa-solid fa-circle-xmark me-1"></i>
+                                        Nonaktif
+                                    </span>
+
+                                {% endif %}
+
+                            </td>
+
+
+                            <!-- CREATED DATE -->
+                            <td class="text-muted">
+
+                                {% if staff.created_at %}
+                                    {{ staff.created_at.strftime('%d-%m-%Y') }}
+                                {% else %}
+                                    -
+                                {% endif %}
+
+                            </td>
+
+
+                            <!-- ACTION -->
+                            <td class="text-center">
+
+                                <div class="d-flex justify-content-center gap-2">
+
+                                    <!-- EDIT -->
+                                    <a href="{{ url_for('admin.edit_staff', staff_id=staff.id) }}"
+                                       class="btn btn-sm btn-outline-primary"
+                                       title="Edit Staff">
+
+                                        <i class="fa-solid fa-pen-to-square me-1"></i>
+                                        Edit
+
+                                    </a>
+
+
+                                    <!-- DEACTIVATE -->
+                                    {% if staff.is_active %}
+
+                                        <form method="POST"
+                                              action="{{ url_for('admin.deactivate_staff', staff_id=staff.id) }}"
+                                              onsubmit="return confirm('Yakin ingin menonaktifkan akun staff ini? Ruangan akan dilepaskan, tetapi riwayat transaksi tetap dipertahankan.');">
+
+                                            <input type="hidden"
+                                                   name="csrf_token"
+                                                   value="{{ csrf_token() }}">
+
+                                            <button type="submit"
+                                                    class="btn btn-sm btn-outline-danger"
+                                                    title="Nonaktifkan Staff">
+
+                                                <i class="fa-solid fa-user-slash me-1"></i>
+                                                Nonaktifkan
+
+                                            </button>
+
+                                        </form>
+
+                                    {% else %}
+
+                                        <button type="button"
+                                                class="btn btn-sm btn-outline-secondary"
+                                                disabled>
+
+                                            <i class="fa-solid fa-ban me-1"></i>
+                                            Nonaktif
+
+                                        </button>
+
+                                    {% endif %}
+
+                                </div>
+
+                            </td>
+
+                        </tr>
+
+                        {% else %}
+
+                        <!-- EMPTY STATE -->
+                        <tr>
+
+                            <td colspan="7" class="text-center py-5">
+
+                                <div class="mb-3">
+                                    <i class="fa-solid fa-users-slash fa-3x text-muted opacity-50"></i>
+                                </div>
+
+                                <h6 class="fw-bold text-muted">
+                                    Belum Ada Data Staff
+                                </h6>
+
+                                <p class="text-muted small mb-3">
+                                    Data staff belum tersedia. Silakan tambahkan akun staff terlebih dahulu.
+                                </p>
+
+                                <a href="{{ url_for('admin.create_staff') }}"
+                                   class="btn btn-primary btn-sm px-3">
+
+                                    <i class="fa-solid fa-user-plus me-1"></i>
+                                    Tambah Staff
+
+                                </a>
+
+                            </td>
+
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

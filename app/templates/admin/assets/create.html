@@ -1,0 +1,287 @@
+
+{% extends "base.html" %}
+
+{% block title %}Tambah Aset | Inventaris Kominfo{% endblock %}
+
+{% block content %}
+
+<div class="container-fluid py-4">
+
+    <!-- PAGE HEADING -->
+    <div class="mb-4">
+
+        <span class="text-primary fw-semibold small">
+            MASTER DATA / ASET
+        </span>
+
+        <h2 class="fw-bold mb-1">
+            Tambah Aset
+        </h2>
+
+        <p class="text-muted mb-0">
+            Daftarkan unit barang fisik baru ke dalam inventaris.
+        </p>
+
+    </div>
+
+
+    <!-- FORM CARD -->
+    <div class="card border-0 shadow-sm">
+
+        <div class="card-header bg-white py-3">
+
+            <h5 class="fw-semibold mb-0">
+
+                <i class="fa-solid fa-box-open text-primary me-2"></i>
+
+                Informasi Aset
+
+            </h5>
+
+        </div>
+
+
+        <div class="card-body p-4">
+
+            <form method="POST">
+
+                {{ form.hidden_tag() }}
+
+                <div class="row g-4">
+
+
+                    <!-- INVENTORY NUMBER -->
+                    <div class="col-md-6">
+
+                        {{ form.inventory_number.label(
+                            class="form-label fw-semibold"
+                        ) }}
+
+                        {{ form.inventory_number(
+                            class="form-control" ~
+                            (" is-invalid" if form.inventory_number.errors else ""),
+                            placeholder="Contoh: INV-2026-001",
+                            maxlength="50"
+                        ) }}
+
+                        {% if form.inventory_number.errors %}
+
+                            <div class="invalid-feedback d-block">
+
+                                {% for error in form.inventory_number.errors %}
+                                    <div>{{ error }}</div>
+                                {% endfor %}
+
+                            </div>
+
+                        {% else %}
+
+                            <div class="form-text">
+                                Nomor inventaris wajib diisi dan harus unik.
+                            </div>
+
+                        {% endif %}
+
+                    </div>
+
+
+                    <!-- ITEM -->
+                    <div class="col-md-6">
+
+                        {{ form.item_id.label(
+                            class="form-label fw-semibold"
+                        ) }}
+
+                        {{ form.item_id(
+                            class="form-select" ~
+                            (" is-invalid" if form.item_id.errors else "")
+                        ) }}
+
+                        {% if form.item_id.errors %}
+
+                            <div class="invalid-feedback d-block">
+
+                                {% for error in form.item_id.errors %}
+                                    <div>{{ error }}</div>
+                                {% endfor %}
+
+                            </div>
+
+                        {% else %}
+
+                            <div class="form-text">
+                                Pilih jenis barang yang sudah terdaftar dan masih aktif.
+                            </div>
+
+                        {% endif %}
+
+                    </div>
+
+
+                    <!-- SERIAL NUMBER -->
+                    <div class="col-md-6">
+
+                        {{ form.serial_number.label(
+                            class="form-label fw-semibold"
+                        ) }}
+
+                        {{ form.serial_number(
+                            class="form-control" ~
+                            (" is-invalid" if form.serial_number.errors else ""),
+                            placeholder="Contoh: SN123456789",
+                            maxlength="100"
+                        ) }}
+
+                        {% if form.serial_number.errors %}
+
+                            <div class="invalid-feedback d-block">
+
+                                {% for error in form.serial_number.errors %}
+                                    <div>{{ error }}</div>
+                                {% endfor %}
+
+                            </div>
+
+                        {% else %}
+
+                            <div class="form-text">
+                                Opsional. Masukkan nomor seri jika tersedia.
+                            </div>
+
+                        {% endif %}
+
+                    </div>
+
+
+                    <!-- CONDITION -->
+                    <div class="col-md-6">
+
+                        {{ form.condition_status.label(
+                            class="form-label fw-semibold"
+                        ) }}
+
+                        {{ form.condition_status(
+                            class="form-select" ~
+                            (" is-invalid" if form.condition_status.errors else "")
+                        ) }}
+
+                        {% if form.condition_status.errors %}
+
+                            <div class="invalid-feedback d-block">
+
+                                {% for error in form.condition_status.errors %}
+                                    <div>{{ error }}</div>
+                                {% endfor %}
+
+                            </div>
+
+                        {% else %}
+
+                            <div class="form-text">
+                                Pilih kondisi fisik aset saat diterima.
+                            </div>
+
+                        {% endif %}
+
+                    </div>
+
+
+                    <!-- NOTES -->
+                    <div class="col-12">
+
+                        {{ form.notes.label(
+                            class="form-label fw-semibold"
+                        ) }}
+
+                        {{ form.notes(
+                            class="form-control" ~
+                            (" is-invalid" if form.notes.errors else ""),
+                            rows="4",
+                            placeholder="Tuliskan catatan tambahan mengenai aset..."
+                        ) }}
+
+                        {% if form.notes.errors %}
+
+                            <div class="invalid-feedback d-block">
+
+                                {% for error in form.notes.errors %}
+                                    <div>{{ error }}</div>
+                                {% endfor %}
+
+                            </div>
+
+                        {% else %}
+
+                            <div class="form-text">
+                                Opsional. Catatan tambahan mengenai kondisi atau informasi aset.
+                            </div>
+
+                        {% endif %}
+
+                    </div>
+
+
+                </div>
+
+
+                <!-- WAREHOUSE INFORMATION -->
+                <div class="alert alert-info border-0 mt-4 mb-0">
+
+                    <div class="d-flex align-items-start gap-3">
+
+                        <i class="fa-solid fa-warehouse fs-4 mt-1"></i>
+
+                        <div>
+
+                            <h6 class="fw-semibold mb-1">
+                                Lokasi Penyimpanan Awal
+                            </h6>
+
+                            <p class="mb-0 small">
+                                Aset baru akan otomatis ditempatkan di
+                                <strong>Gudang Utama</strong>.
+                                Pemindahan aset ke ruangan lain dilakukan
+                                melalui proses distribusi inventaris.
+                            </p>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <hr class="my-4">
+
+
+                <!-- ACTION BUTTONS -->
+                <div class="d-flex flex-wrap justify-content-end gap-2">
+
+                    <a href="{{ url_for('admin.assets') }}"
+                       class="btn btn-light border px-4">
+
+                        Batal
+
+                    </a>
+
+
+                    <button type="submit"
+                            class="btn btn-primary px-4">
+
+                        <i class="fa-solid fa-floppy-disk me-2"></i>
+
+                        Simpan Aset
+
+                    </button>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

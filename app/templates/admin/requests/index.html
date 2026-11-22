@@ -1,0 +1,173 @@
+
+{% extends "base.html" %}
+
+{% block title %}Daftar Permintaan | Inventaris Kominfo{% endblock %}
+
+{% block content %}
+
+<div class="container-fluid py-4">
+
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+        <div>
+            <span class="text-primary fw-semibold small">
+                ADMINISTRATOR WORKSPACE
+            </span>
+
+            <h1 class="h3 fw-bold mb-1">
+                Daftar Permintaan
+            </h1>
+
+            <p class="text-secondary mb-0">
+                Kelola permintaan barang dari seluruh ruangan.
+            </p>
+        </div>
+
+        <div class="badge text-bg-primary p-3">
+            Total: {{ requests|length }} Permintaan
+        </div>
+    </div>
+
+    <div class="card border-0 shadow-sm">
+
+        <div class="card-header bg-white py-3">
+            <h2 class="h6 fw-bold mb-0">
+                <i class="fa-solid fa-clipboard-list me-2 text-primary"></i>
+                Data Permintaan
+            </h2>
+        </div>
+
+        <div class="card-body p-0">
+
+            <div class="table-responsive">
+
+                <table class="table table-hover align-middle mb-0">
+
+                    <thead class="table-light">
+                        <tr>
+                            <th class="px-3">Kode Permintaan</th>
+                            <th>Pengaju</th>
+                            <th>Ruangan</th>
+                            <th>Jenis</th>
+                            <th>Tanggal</th>
+                            <th>Status</th>
+                            <th class="text-center">Aksi</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for request in requests %}
+
+                        <tr>
+                            <td class="px-3 fw-semibold">
+                                {{ request.request_code }}
+                            </td>
+
+                            <td>
+                                {{ request.requester.full_name }}
+                            </td>
+
+                            <td>
+                                {{ request.requester_room.room_name }}
+                            </td>
+
+                            <td>
+                                {% if request.request_type == "DISTRIBUTION" %}
+                                    <span class="badge text-bg-primary">
+                                        Distribusi
+                                    </span>
+                                {% else %}
+                                    <span class="badge text-bg-info">
+                                        Pengembalian
+                                    </span>
+                                {% endif %}
+                            </td>
+
+                            <td>
+                                {{ request.requested_at.strftime('%d-%m-%Y %H:%M') if request.requested_at else '-' }}
+                            </td>
+
+                            <td>
+                                {% if request.status == "PENDING" %}
+                                    <span class="badge text-bg-warning">
+                                        Menunggu
+                                    </span>
+
+                                {% elif request.status == "APPROVED" %}
+                                    <span class="badge text-bg-success">
+                                        Disetujui
+                                    </span>
+
+                                {% elif request.status == "REJECTED" %}
+                                    <span class="badge text-bg-danger">
+                                        Ditolak
+                                    </span>
+
+                                {% elif request.status == "CANCELLED" %}
+                                    <span class="badge text-bg-secondary">
+                                        Dibatalkan
+                                    </span>
+
+                                {% elif request.status == "COMPLETED" %}
+                                    <span class="badge text-bg-success">
+                                        Selesai
+                                    </span>
+
+                                {% elif request.status == "PARTIALLY_COMPLETED" %}
+                                    <span class="badge text-bg-info">
+                                        Sebagian Selesai
+                                    </span>
+
+                                {% else %}
+                                    <span class="badge text-bg-secondary">
+                                        {{ request.status }}
+                                    </span>
+                                {% endif %}
+                            </td>
+
+                            <td class="text-center">
+                                <button
+                                    type="button"
+                                    class="btn btn-sm btn-outline-primary"
+                                    disabled
+                                    title="Detail akan diaktifkan pada tahap berikutnya">
+
+                                    <i class="fa-solid fa-eye me-1"></i>
+                                    Detail
+
+                                </button>
+                            </td>
+                        </tr>
+
+                        {% else %}
+
+                        <tr>
+                            <td colspan="7" class="text-center py-5">
+
+                                <i class="fa-solid fa-inbox fa-2x text-secondary mb-3"></i>
+
+                                <h6 class="fw-semibold">
+                                    Belum Ada Permintaan
+                                </h6>
+
+                                <p class="text-secondary small mb-0">
+                                    Data permintaan staff akan muncul di sini.
+                                </p>
+
+                            </td>
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+    </div>
+
+</div>
+
+{% endblock %}
