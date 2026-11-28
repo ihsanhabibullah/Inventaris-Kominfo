@@ -6,10 +6,8 @@ from urllib.parse import quote_plus
 from dotenv import load_dotenv
 
 
-# Lokasi direktori utama proyek
 BASE_DIR = Path(__file__).resolve().parent
 
-# Membaca konfigurasi dari file .env
 load_dotenv(BASE_DIR / ".env")
 
 
@@ -24,33 +22,48 @@ class Config:
     DB_USER = os.getenv("DB_USER")
     DB_PASSWORD = os.getenv("DB_PASSWORD", "")
 
-    # Membuat database URL dengan aman
+    # Database URI
     SQLALCHEMY_DATABASE_URI = (
         f"mysql+pymysql://{quote_plus(DB_USER or '')}:"
         f"{quote_plus(DB_PASSWORD)}@"
         f"{DB_HOST}:{DB_PORT}/"
-        f"{DB_NAME}?charset=utf8mb4"
+        f"{quote_plus(DB_NAME or '')}?charset=utf8mb4"
     )
 
-    # SQLAlchemy settings
+    # SQLAlchemy
     SQLALCHEMY_TRACK_MODIFICATIONS = False
     SQLALCHEMY_ENGINE_OPTIONS = {
         "pool_pre_ping": True,
     }
 
-    # Security settings
+    # CSRF protection
     WTF_CSRF_ENABLED = True
+
+    # Session security
     SESSION_COOKIE_HTTPONLY = True
     SESSION_COOKIE_SAMESITE = "Lax"
-    SESSION_COOKIE_SECURE = False  # True saat menggunakan HTTPS
+    SESSION_COOKIE_SECURE = (
+        os.getenv("SESSION_COOKIE_SECURE", "False").lower() == "true"
+    )
 
     # Application settings
     DEBUG = os.getenv("FLASK_DEBUG", "False").lower() == "true"
 
 
-# Validasi konfigurasi wajib
-if not Config.SECRET_KEY:
-    raise RuntimeError("SECRET_KEY belum diatur di file .env")
+# Required configuration validation
+if not Config.SECRET_KEY or len(Config.SECRET_KEY) < 32:
+    raise RuntimeError(
+        "SECRET_KEY wajib diatur dan minimal 32 karakter."
+    )
 
-if not Config.DB_NAME or not Config.DB_USER:
-    raise RuntimeError("DB_NAME dan DB_USER wajib diatur di file .env")
+if not all([
+    Config.DB_HOST,
+    Config.DB_PORT,
+    Config.DB_NAME,
+    Config.DB_USER,
+]):
+    raise RuntimeError(
+        "DB_HOST, DB_PORT, DB_NAME, dan DB_USER wajib diatur di .env."
+    )
+
+

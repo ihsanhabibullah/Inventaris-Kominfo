@@ -5,13 +5,21 @@ from wtforms import (
     TextAreaField,
     SubmitField,
     SelectField,
-    PasswordField
+    PasswordField,
+    Form,
+    FieldList,
+    FormField,
+    IntegerField,
+    HiddenField,
+    SelectMultipleField
 )
 from wtforms.validators import (
     DataRequired,
     Length,
     ValidationError,
-    Optional
+    Optional,
+    InputRequired,
+    NumberRange
 )
 
 from app.extensions import db
@@ -343,102 +351,6 @@ class AssetForm(FlaskForm):
 
 class StaffForm(FlaskForm):
 
-    def __init__(self, *args, staff=None, **kwargs):
-        self.staff = staff
-        super().__init__(*args, **kwargs)
-
-        # ------------------------------------------
-        # CARI RUANGAN YANG SUDAH DITEMPATI STAF
-        # ------------------------------------------
-
-        occupied_query = User.query.filter(
-            User.role == "staff",
-            User.room_id.isnot(None)
-        )
-
-        if self.staff is not None:
-            occupied_query = occupied_query.filter(
-                User.id != self.staff.id
-            )
-
-        # PERBAIKAN:
-        # Unpacking tuple agar hasil berupa ID integer,
-        # bukan tuple (room_id,).
-        occupied_room_ids = {
-            room_id
-            for (room_id,) in occupied_query.with_entities(
-                User.room_id
-            ).all()
-        }
-
-        # ------------------------------------------
-        # AMBIL RUANGAN YANG BISA DIPILIH
-        # ------------------------------------------
-
-        available_rooms = (
-            Room.query
-            .filter(
-                Room.room_type == "OFFICE",
-                Room.is_active.is_(True)
-            )
-            .order_by(Room.room_name.asc())
-            .all()
-        )
-
-        self.room_id.choices = [
-            (0, "-- Pilih Ruangan --")
-        ]
-
-        for room in available_rooms:
-            if room.id not in occupied_room_ids:
-                self.room_id.choices.append(
-                    (room.id, room.room_name)
-                )
-
-        # Pertahankan ruangan milik akun yang sedang diedit.
-        if (
-            self.staff is not None
-            and self.staff.room_id is not None
-        ):
-            current_room = db.session.get(
-                Room,
-                self.staff.room_id
-            )
-
-            if current_room is not None:
-                current_choice = (
-                    current_room.id,
-                    current_room.room_name
-                )
-
-                if current_choice not in self.room_id.choices:
-                    self.room_id.choices.append(current_choice)
-
-        # ------------------------------------------
-        # ATUR VALIDASI PASSWORD
-        # ------------------------------------------
-
-        if self.staff is None:
-            self.password.validators = [
-                DataRequired(
-                    message="Password wajib diisi."
-                ),
-                Length(
-                    min=8,
-                    max=128,
-                    message="Password harus terdiri dari 8 sampai 128 karakter."
-                )
-            ]
-        else:
-            self.password.validators = [
-                Optional(),
-                Length(
-                    min=8,
-                    max=128,
-                    message="Password harus terdiri dari 8 sampai 128 karakter."
-                )
-            ]
-
     full_name = StringField(
         "Nama Lengkap",
         validators=[
@@ -469,56 +381,187 @@ class StaffForm(FlaskForm):
 
     submit = SubmitField("Simpan Akun Staf")
 
-    # ------------------------------------------
+    def __init__(self, *args, staff=None, **kwargs):
+        self.staff = staff
+        super().__init__(*args, **kwargs)
+
+        # ==========================================
+        # STAFF NONAKTIF
+        # ==========================================
+
+        if self.staff is not None and not self.staff.is_active:
+
+            self.room_id.choices = [
+                (0, "Tidak ada penempatan ruangan")
+            ]
+
+            self.room_id.validators = []
+
+            if not self.is_submitted():
+                self.room_id.data = 0
+
+        # ==========================================
+        # STAFF AKTIF / STAFF BARU
+        # ==========================================
+
+        else:
+
+            occupied_query = User.query.filter(
+                User.role == "staff",
+                User.room_id.isnot(None)
+            )
+
+            if self.staff is not None:
+                occupied_query = occupied_query.filter(
+                    User.id != self.staff.id
+                )
+
+            occupied_room_ids = {
+                room_id
+                for (room_id,) in occupied_query.with_entities(
+                    User.room_id
+                ).all()
+            }
+
+            available_rooms = (
+                Room.query
+                .filter(
+                    Room.room_type == "OFFICE",
+                    Room.is_active.is_(True)
+                )
+                .order_by(Room.room_name.asc())
+                .all()
+            )
+
+            self.room_id.choices = [
+                (0, "-- Pilih Ruangan --")
+            ]
+
+            for room in available_rooms:
+                if room.id not in occupied_room_ids:
+                    self.room_id.choices.append(
+                        (room.id, room.room_name)
+                    )
+
+            # Pertahankan ruangan staff yang sedang diedit.
+            if (
+                self.staff is not None
+                and self.staff.room_id is not None
+            ):
+                current_room = db.session.get(
+                    Room,
+                    self.staff.room_id
+                )
+
+                if current_room is not None:
+                    current_choice = (
+                        current_room.id,
+                        current_room.room_name
+                    )
+
+                    if current_choice not in self.room_id.choices:
+                        self.room_id.choices.append(current_choice)
+
+        # ==========================================
+        # VALIDASI PASSWORD
+        # ==========================================
+
+        if self.staff is None:
+            self.password.validators = [
+                DataRequired(
+                    message="Password wajib diisi."
+                ),
+                Length(
+                    min=8,
+                    max=128,
+                    message="Password harus terdiri dari 8 sampai 128 karakter."
+                )
+            ]
+
+        else:
+            self.password.validators = [
+                Optional(),
+                Length(
+                    min=8,
+                    max=128,
+                    message="Password harus terdiri dari 8 sampai 128 karakter."
+                )
+            ]
+
+    # ==========================================
     # VALIDASI NAMA LENGKAP
-    # ------------------------------------------
+    # ==========================================
 
     def validate_full_name(self, field):
         full_name = (field.data or "").strip()
 
         if not full_name:
-            raise ValidationError("Nama lengkap wajib diisi.")
+            raise ValidationError(
+                "Nama lengkap wajib diisi."
+            )
 
         field.data = full_name
 
-    # ------------------------------------------
+    # ==========================================
     # VALIDASI USERNAME
-    # ------------------------------------------
+    # ==========================================
 
     def validate_username(self, field):
         username = (field.data or "").strip()
 
         if not username:
-            raise ValidationError("Username wajib diisi.")
+            raise ValidationError(
+                "Username wajib diisi."
+            )
 
         query = User.query.filter(
             db.func.lower(User.username) == username.lower()
         )
 
         if self.staff is not None:
-            query = query.filter(User.id != self.staff.id)
+            query = query.filter(
+                User.id != self.staff.id
+            )
 
         existing_user = query.first()
 
         if existing_user:
-            raise ValidationError("Username sudah digunakan.")
+            raise ValidationError(
+                "Username sudah digunakan."
+            )
 
         field.data = username
 
-    # ------------------------------------------
+    # ==========================================
     # VALIDASI RUANGAN
-    # ------------------------------------------
+    # ==========================================
 
     def validate_room_id(self, field):
-        if field.data == 0:
-            raise ValidationError("Silakan pilih ruangan.")
 
-        room = db.session.get(Room, field.data)
+        if self.staff is not None and not self.staff.is_active:
+
+            if field.data != 0:
+                raise ValidationError(
+                    "Staff nonaktif tidak boleh memiliki ruangan."
+                )
+
+            return
+
+        if field.data == 0:
+            raise ValidationError(
+                "Silakan pilih ruangan."
+            )
+
+        room = db.session.get(
+            Room,
+            field.data
+        )
 
         if room is None:
-            raise ValidationError("Ruangan tidak ditemukan.")
+            raise ValidationError(
+                "Ruangan tidak ditemukan."
+            )
 
-        # Akun yang sedang diedit boleh tetap menggunakan ruangan lamanya.
         if (
             self.staff is not None
             and self.staff.room_id == room.id
@@ -543,9 +586,9 @@ class StaffForm(FlaskForm):
                 "Ruangan tersebut sudah ditempati staf lain."
             )
 
-    # ------------------------------------------
+    # ==========================================
     # VALIDASI KONFIRMASI PASSWORD
-    # ------------------------------------------
+    # ==========================================
 
     def validate_confirm_password(self, field):
         password = self.password.data or ""
@@ -554,4 +597,468 @@ class StaffForm(FlaskForm):
         if password != confirmation:
             raise ValidationError(
                 "Konfirmasi password tidak sesuai."
+            )
+
+
+
+# ==================================================
+# FORM AKTIVASI KEMBALI AKUN STAFF
+# ==================================================
+
+class StaffActivationForm(FlaskForm):
+
+    room_id = SelectField(
+        "Ruangan Penempatan",
+        coerce=int,
+        validators=[
+            DataRequired(
+                message="Ruangan wajib dipilih."
+            )
+        ]
+    )
+
+    submit = SubmitField("Aktifkan Akun Staff")
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+
+        # Ambil ruangan yang sudah ditempati staff aktif.
+        occupied_room_ids = {
+            room_id
+            for (room_id,) in (
+                db.session.query(User.room_id)
+                .filter(
+                    User.role == "staff",
+                    User.is_active.is_(True),
+                    User.room_id.isnot(None)
+                )
+                .all()
+            )
+        }
+
+        # Ambil hanya ruangan OFFICE yang aktif.
+        available_rooms = (
+            Room.query
+            .filter(
+                Room.room_type == "OFFICE",
+                Room.is_active.is_(True)
+            )
+            .order_by(Room.room_name.asc())
+            .all()
+        )
+
+        self.room_id.choices = [
+            (0, "-- Pilih Ruangan --")
+        ]
+
+        for room in available_rooms:
+            if room.id not in occupied_room_ids:
+                self.room_id.choices.append(
+                    (room.id, room.room_name)
+                )
+
+    def validate_room_id(self, field):
+
+        if field.data == 0:
+            raise ValidationError(
+                "Silakan pilih ruangan."
+            )
+
+        room = db.session.get(
+            Room,
+            field.data
+        )
+
+        if room is None:
+            raise ValidationError(
+                "Ruangan tidak ditemukan."
+            )
+
+        if (
+            room.room_type != "OFFICE"
+            or not room.is_active
+        ):
+            raise ValidationError(
+                "Ruangan harus aktif dan bertipe OFFICE."
+            )
+
+        occupied_staff = db.session.scalar(
+            db.select(User.id)
+            .where(
+                User.role == "staff",
+                User.is_active.is_(True),
+                User.room_id == room.id
+            )
+            .limit(1)
+        )
+
+        if occupied_staff is not None:
+            raise ValidationError(
+                "Ruangan tersebut sudah ditempati staff lain."
+            )
+
+
+# ==================================================
+# FORM PEMERIKSAAN PERMINTAAN DISTRIBUSI ASET
+# ==================================================
+
+class DistributionReviewLineForm(Form):
+    """
+    Form untuk satu baris barang dalam permintaan.
+    Menggunakan Form biasa agar tidak membuat CSRF token
+    tambahan pada setiap baris.
+    """
+
+    detail_id = HiddenField(
+        validators=[
+            InputRequired(message="Identitas rincian barang tidak valid.")
+        ]
+    )
+
+    approved_qty = IntegerField(
+        "Jumlah Disetujui",
+        validators=[
+            InputRequired(
+                message="Jumlah persetujuan wajib diisi."
+            ),
+            NumberRange(
+                min=0,
+                max=4294967295,
+                message="Jumlah persetujuan tidak valid."
+            )
+        ],
+        render_kw={
+            "min": 0,
+            "step": 1
+        }
+    )
+
+    notes = TextAreaField(
+        "Catatan Barang",
+        validators=[
+            Length(
+                max=1000,
+                message="Catatan maksimal 1000 karakter."
+            )
+        ]
+    )
+
+
+class AdminDistributionReviewForm(FlaskForm):
+    """
+    Form utama pemeriksaan permintaan distribusi aset.
+    """
+
+    items = FieldList(
+        FormField(DistributionReviewLineForm),
+        min_entries=1,
+        max_entries=20
+    )
+
+    admin_notes = TextAreaField(
+        "Catatan Admin",
+        validators=[
+            Optional(),
+            Length(
+                max=2000,
+                message="Catatan admin maksimal 2000 karakter."
+            )
+        ]
+    )
+
+    submit = SubmitField("Simpan Keputusan")
+
+    def validate_items(self, field):
+        """
+        Mencegah satu rincian barang dikirim lebih dari sekali.
+        """
+
+        submitted_ids = []
+
+        for entry in field.entries:
+            detail_id = entry.form.detail_id.data
+
+            if not detail_id:
+                continue
+
+            if detail_id in submitted_ids:
+                raise ValidationError(
+                    "Rincian barang tidak boleh dikirim berulang."
+                )
+
+            submitted_ids.append(detail_id)
+
+
+# ==================================================
+# FORM PEMERIKSAAN PERMINTAAN PENGEMBALIAN ASET
+# ==================================================
+
+class ReturnReviewLineForm(Form):
+    """
+    Form untuk pemeriksaan satu aset dalam permintaan
+    pengembalian.
+    """
+
+    detail_id = HiddenField(
+        validators=[
+            InputRequired(
+                message="Identitas aset tidak valid."
+            )
+        ]
+    )
+
+    decision = SelectField(
+        "Keputusan",
+        choices=[
+            ("", "-- Pilih Keputusan --"),
+            ("RECEIVED", "Terima Pengembalian"),
+            ("REJECTED", "Tolak Pengembalian"),
+        ],
+        validators=[
+            DataRequired(
+                message="Keputusan pemeriksaan wajib dipilih."
+            )
+        ],
+    )
+
+    received_condition = SelectField(
+        "Kondisi Saat Diterima",
+        choices=[
+            ("", "-- Pilih Kondisi --"),
+            ("good", "Baik"),
+            ("needs_repair", "Perlu Diperbaiki"),
+            ("unusable", "Tidak Dapat Digunakan"),
+        ],
+        validators=[
+            Optional(),
+        ],
+    )
+
+    admin_note = TextAreaField(
+        "Catatan Admin",
+        validators=[
+            Optional(),
+            Length(
+                max=1000,
+                message="Catatan maksimal 1000 karakter."
+            ),
+        ],
+    )
+
+
+class AdminReturnReviewForm(FlaskForm):
+    """
+    Form utama pemeriksaan permintaan pengembalian aset.
+    """
+
+    items = FieldList(
+        FormField(ReturnReviewLineForm),
+        min_entries=1,
+        max_entries=20,
+    )
+
+    admin_notes = TextAreaField(
+        "Catatan Pemeriksaan Admin",
+        validators=[
+            Optional(),
+            Length(
+                max=2000,
+                message="Catatan admin maksimal 2000 karakter."
+            ),
+        ],
+    )
+
+    submit = SubmitField("Simpan Hasil Pemeriksaan")
+
+    def validate_items(self, field):
+        """
+        Mencegah ID aset dikirim berulang.
+        """
+
+        submitted_ids = []
+
+        for entry in field.entries:
+            detail_id = (entry.form.detail_id.data or "").strip()
+
+            if not detail_id:
+                raise ValidationError(
+                    "Identitas aset tidak valid."
+                )
+
+            if detail_id in submitted_ids:
+                raise ValidationError(
+                    "Aset tidak boleh dikirim berulang."
+                )
+
+            submitted_ids.append(detail_id)
+
+            decision = entry.form.decision.data
+
+            if decision not in ("RECEIVED", "REJECTED"):
+                raise ValidationError(
+                    "Keputusan pemeriksaan tidak valid."
+                )
+
+            received_condition = (
+                entry.form.received_condition.data
+            )
+
+            if decision == "RECEIVED":
+                if received_condition not in (
+                    "good",
+                    "needs_repair",
+                    "unusable",
+                ):
+                    raise ValidationError(
+                        "Kondisi aset wajib dipilih "
+                        "untuk aset yang diterima."
+                    )
+
+            elif decision == "REJECTED":
+                # Kondisi penerimaan tidak digunakan
+                # untuk aset yang ditolak.
+                entry.form.received_condition.data = None
+
+
+class DistributionAssetSelectionForm(Form):
+    detail_id = HiddenField(
+        validators=[
+            InputRequired(
+                message="ID detail barang wajib tersedia."
+            )
+        ]
+    )
+
+    asset_ids = SelectMultipleField(
+        "Pilih Nomor Inventaris",
+        coerce=int
+    )
+
+
+# ==================================================
+# FORM DISTRIBUSI MANUAL ASET
+# ==================================================
+
+class AdminDistributionForm(FlaskForm):
+    """
+    Form distribusi manual dengan kelompok pilihan aset
+    yang terpisah untuk setiap detail barang.
+    """
+
+    items = FieldList(
+        FormField(DistributionAssetSelectionForm),
+        min_entries=0,
+        max_entries=20
+    )
+
+    notes = TextAreaField(
+        "Catatan Distribusi",
+        validators=[
+            Optional(),
+            Length(
+                max=2000,
+                message="Catatan maksimal 2000 karakter."
+            )
+        ]
+    )
+
+    submit = SubmitField("Distribusikan Aset")
+
+    def __init__(
+        self,
+        *args,
+        request_items=None,
+        warehouse_id=None,
+        **kwargs
+    ):
+        super().__init__(*args, **kwargs)
+
+        request_items = request_items or []
+
+        details_by_id = {
+            str(detail.id): detail
+            for detail in request_items
+            if detail.approved_qty > detail.fulfilled_qty
+        }
+
+        # Pada GET, buat satu entry untuk setiap detail yang
+        # masih memiliki sisa kuantitas.
+        # Pada POST, pertahankan entry yang berasal dari form
+        # agar data kiriman tidak tertimpa atau digandakan.
+        if not self.items.entries:
+            for detail in request_items:
+                remaining_qty = (
+                    detail.approved_qty - detail.fulfilled_qty
+                )
+
+                if remaining_qty <= 0:
+                    continue
+
+                entry = self.items.append_entry()
+                entry.form.detail_id.data = str(detail.id)
+
+        # Isi pilihan aset berdasarkan detail_id pada setiap entry.
+        # Pada POST, detail_id yang dikirim tetap akan diverifikasi
+        # kembali oleh route sebelum transaksi disimpan.
+        for entry in self.items:
+            detail_id = str(entry.form.detail_id.data or "")
+            detail = details_by_id.get(detail_id)
+
+            if detail is None or warehouse_id is None:
+                entry.form.asset_ids.choices = []
+                continue
+
+            eligible_assets = (
+                Asset.query
+                .filter(
+                    Asset.item_id == detail.item_id,
+                    Asset.room_id == warehouse_id,
+                    Asset.asset_status == "ACTIVE",
+                    Asset.condition_status == "good"
+                )
+                .order_by(Asset.inventory_number.asc())
+                .all()
+            )
+
+            entry.form.asset_ids.choices = [
+                (asset.id, asset.inventory_number)
+                for asset in eligible_assets
+            ]
+
+    def validate_items(self, field):
+        """
+        Memastikan minimal satu aset dipilih dan tidak ada
+        aset yang dipilih berulang pada kelompok berbeda.
+        """
+
+        selected_ids = []
+        submitted_detail_ids = []
+
+        for entry in field.entries:
+            detail_id = (entry.form.detail_id.data or "").strip()
+
+            if not detail_id:
+                raise ValidationError(
+                    "Identitas detail barang tidak valid."
+                )
+
+            if detail_id in submitted_detail_ids:
+                raise ValidationError(
+                    "Detail barang tidak boleh dikirim berulang."
+                )
+
+            submitted_detail_ids.append(detail_id)
+
+            selected_ids.extend(
+                entry.form.asset_ids.data or []
+            )
+
+        if not selected_ids:
+            raise ValidationError(
+                "Pilih minimal satu aset untuk didistribusikan."
+            )
+
+        if len(selected_ids) != len(set(selected_ids)):
+            raise ValidationError(
+                "Aset yang sama tidak boleh dipilih berulang."
             )

@@ -1,0 +1,368 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Cetak Detail Transaksi | Inventaris Kominfo</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+          rel="stylesheet">
+
+    <style>
+        body {
+            background: #f3f4f6;
+            color: #212529;
+            font-size: 13px;
+        }
+
+        .report-container {
+            max-width: 1100px;
+            margin: 30px auto;
+            padding: 35px;
+            background: #fff;
+            border-radius: 10px;
+            box-shadow: 0 2px 12px rgba(0, 0, 0, .08);
+        }
+
+        .report-header {
+            text-align: center;
+            padding-bottom: 20px;
+            margin-bottom: 25px;
+            border-bottom: 2px solid #212529;
+        }
+
+        .report-header h3 {
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+
+        .section-title {
+            font-weight: 700;
+            margin-bottom: 15px;
+        }
+
+        .info-label {
+            color: #6c757d;
+            display: block;
+            margin-bottom: 4px;
+        }
+
+        .info-value {
+            font-weight: 600;
+        }
+
+        .table th,
+        .table td {
+            vertical-align: middle;
+            padding: 10px;
+        }
+
+        .report-footer {
+            margin-top: 35px;
+            display: flex;
+            justify-content: flex-end;
+        }
+
+        .signature {
+            width: 230px;
+            text-align: center;
+        }
+
+        .signature-space {
+            height: 75px;
+        }
+
+        @media print {
+            body {
+                background: #fff;
+                font-size: 11px;
+            }
+
+            .report-container {
+                max-width: none;
+                margin: 0;
+                padding: 0;
+                box-shadow: none;
+                border-radius: 0;
+            }
+
+            .no-print {
+                display: none !important;
+            }
+
+            .table {
+                page-break-inside: auto;
+            }
+
+            tr {
+                page-break-inside: avoid;
+            }
+
+            @page {
+                size: A4 landscape;
+                margin: 15mm;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container-fluid">
+
+    <div class="report-container">
+
+        <!-- PRINT BUTTON -->
+        <div class="d-flex justify-content-end gap-2 mb-4 no-print">
+
+            <button onclick="window.print()"
+                    class="btn btn-primary">
+
+                Cetak Laporan
+
+            </button>
+
+            <button onclick="window.close()"
+                    class="btn btn-outline-secondary">
+
+                Tutup
+
+            </button>
+
+        </div>
+
+
+        <!-- HEADER -->
+        <div class="report-header">
+
+            <h3>LAPORAN DETAIL TRANSAKSI INVENTARIS</h3>
+
+            <h5 class="fw-semibold mb-1">
+                INVENTARIS KOMINFO
+            </h5>
+
+            <p class="text-muted mb-0">
+                Dokumentasi aktivitas pengelolaan aset inventaris
+            </p>
+
+        </div>
+
+
+        <!-- TRANSACTION INFORMATION -->
+        <h6 class="section-title">
+            A. INFORMASI TRANSAKSI
+        </h6>
+
+        <div class="row g-3 mb-4">
+
+            <div class="col-md-3">
+                <span class="info-label">Kode Transaksi</span>
+
+                <span class="info-value">
+                    {{ transaction.transaction_code }}
+                </span>
+            </div>
+
+
+            <div class="col-md-3">
+                <span class="info-label">Jenis Transaksi</span>
+
+                <span class="info-value">
+
+                    {% if transaction.transaction_type == "RECEIPT" %}
+                        Barang Masuk
+                    {% elif transaction.transaction_type == "DISTRIBUTION" %}
+                        Distribusi
+                    {% elif transaction.transaction_type == "RETURN" %}
+                        Pengembalian
+                    {% elif transaction.transaction_type == "DISPOSAL" %}
+                        Penghapusan Aset
+                    {% else %}
+                        Tidak Diketahui
+                    {% endif %}
+
+                </span>
+            </div>
+
+
+            <div class="col-md-3">
+                <span class="info-label">Tanggal Transaksi</span>
+
+                <span class="info-value">
+                    {{ transaction.transaction_date.strftime('%d-%m-%Y %H:%M') if transaction.transaction_date else '-' }}
+                </span>
+            </div>
+
+
+            <div class="col-md-3">
+                <span class="info-label">Dilakukan Oleh</span>
+
+                <span class="info-value">
+                    {{ transaction.performer.full_name if transaction.performer else '-' }}
+                </span>
+            </div>
+
+
+            <div class="col-md-3">
+                <span class="info-label">Ruangan Asal</span>
+
+                <span class="info-value">
+                    {{ transaction.source_room.room_name if transaction.source_room else '-' }}
+                </span>
+            </div>
+
+
+            <div class="col-md-3">
+                <span class="info-label">Ruangan Tujuan</span>
+
+                <span class="info-value">
+                    {{ transaction.destination_room.room_name if transaction.destination_room else '-' }}
+                </span>
+            </div>
+
+
+            <div class="col-md-6">
+                <span class="info-label">Catatan Transaksi</span>
+
+                <span class="info-value">
+                    {{ transaction.notes or '-' }}
+                </span>
+            </div>
+
+        </div>
+
+
+        <!-- ASSET TABLE -->
+        <h6 class="section-title">
+            B. DAFTAR ASET
+        </h6>
+
+        <div class="table-responsive">
+
+            <table class="table table-bordered">
+
+                <thead class="table-light">
+                    <tr>
+                        <th style="width: 40px;">No.</th>
+                        <th>Nomor Inventaris</th>
+                        <th>Nama Barang</th>
+                        <th>Nomor Seri</th>
+                        <th>Kondisi Sebelum</th>
+                        <th>Kondisi Sesudah</th>
+                        <th>Catatan Aset</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for detail in transaction.details %}
+
+                    <tr>
+
+                        <td>{{ loop.index }}</td>
+
+                        <td>
+                            {{ detail.asset.inventory_number if detail.asset else '-' }}
+                        </td>
+
+                        <td>
+                            {{ detail.asset.item.item_name
+                               if detail.asset and detail.asset.item
+                               else '-' }}
+                        </td>
+
+                        <td>
+                            {{ detail.asset.serial_number
+                               if detail.asset and detail.asset.serial_number
+                               else '-' }}
+                        </td>
+
+                        <td>
+
+                            {% if detail.condition_before == "good" %}
+                                Baik
+                            {% elif detail.condition_before == "needs_repair" %}
+                                Perlu Diperbaiki
+                            {% elif detail.condition_before == "unusable" %}
+                                Tidak Dapat Digunakan
+                            {% else %}
+                                -
+                            {% endif %}
+
+                        </td>
+
+                        <td>
+
+                            {% if detail.condition_after == "good" %}
+                                Baik
+                            {% elif detail.condition_after == "needs_repair" %}
+                                Perlu Diperbaiki
+                            {% elif detail.condition_after == "unusable" %}
+                                Tidak Dapat Digunakan
+                            {% else %}
+                                -
+                            {% endif %}
+
+                        </td>
+
+                        <td>
+                            {{ detail.notes or '-' }}
+                        </td>
+
+                    </tr>
+
+                    {% else %}
+
+                    <tr>
+                        <td colspan="7" class="text-center">
+                            Tidak ada aset yang tercatat.
+                        </td>
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+
+        <p class="mt-3">
+            <strong>Total Aset:</strong>
+            {{ transaction.details|length }} aset
+        </p>
+
+
+        <!-- SIGNATURE -->
+        <div class="report-footer">
+
+            <div class="signature">
+
+                <p>
+                    Dicetak pada:
+                    {{ printed_at.strftime('%d-%m-%Y %H:%M') }}
+                </p>
+
+                <p class="mb-0">
+                    Petugas Administrasi
+                </p>
+
+                <div class="signature-space"></div>
+
+                <strong>
+                    {{ transaction.performer.full_name if transaction.performer else '........................' }}
+                </strong>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+</body>
+</html>

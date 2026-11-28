@@ -109,13 +109,17 @@
                             <!-- STATUS -->
                             <td>
                                 {% if item.is_active %}
+
                                     <span class="badge bg-success-subtle text-success rounded-pill px-3 py-2">
                                         Aktif
                                     </span>
+
                                 {% else %}
+
                                     <span class="badge bg-secondary-subtle text-secondary rounded-pill px-3 py-2">
                                         Nonaktif
                                     </span>
+
                                 {% endif %}
                             </td>
 
@@ -124,8 +128,24 @@
 
                                 <div class="d-flex justify-content-center gap-2 flex-wrap">
 
+                                    <!-- DETAIL -->
+                                    <a href="{{ url_for(
+                                        'admin.item_detail',
+                                        item_id=item.id
+                                    ) }}"
+                                       class="btn btn-sm btn-outline-info"
+                                       title="Detail Barang">
+
+                                        <i class="fa-solid fa-eye me-1"></i>
+                                        Detail
+
+                                    </a>
+
                                     <!-- EDIT -->
-                                    <a href="{{ url_for('admin.edit_item', item_id=item.id) }}"
+                                    <a href="{{ url_for(
+                                        'admin.edit_item',
+                                        item_id=item.id
+                                    ) }}"
                                        class="btn btn-sm btn-outline-primary"
                                        title="Edit Barang">
 
@@ -138,7 +158,10 @@
 
                                         <!-- DEACTIVATE -->
                                         <form method="POST"
-                                              action="{{ url_for('admin.deactivate_item', item_id=item.id) }}"
+                                              action="{{ url_for(
+                                                  'admin.deactivate_item',
+                                                  item_id=item.id
+                                              ) }}"
                                               onsubmit="return confirm('Apakah Anda yakin ingin menonaktifkan barang ini?');">
 
                                             <input type="hidden"
@@ -160,7 +183,10 @@
 
                                         <!-- ACTIVATE -->
                                         <form method="POST"
-                                              action="{{ url_for('admin.activate_item', item_id=item.id) }}"
+                                              action="{{ url_for(
+                                                  'admin.activate_item',
+                                                  item_id=item.id
+                                              ) }}"
                                               onsubmit="return confirm('Apakah Anda yakin ingin mengaktifkan kembali barang ini?');">
 
                                             <input type="hidden"

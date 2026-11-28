@@ -166,7 +166,7 @@
                             <!-- ACTION -->
                             <td class="text-center">
 
-                                <div class="d-flex justify-content-center gap-2">
+                                <div class="d-flex justify-content-center gap-2 flex-wrap">
 
                                     <!-- EDIT -->
                                     <a href="{{ url_for('admin.edit_staff', staff_id=staff.id) }}"
@@ -179,9 +179,9 @@
                                     </a>
 
 
-                                    <!-- DEACTIVATE -->
                                     {% if staff.is_active %}
 
+                                        <!-- DEACTIVATE -->
                                         <form method="POST"
                                               action="{{ url_for('admin.deactivate_staff', staff_id=staff.id) }}"
                                               onsubmit="return confirm('Yakin ingin menonaktifkan akun staff ini? Ruangan akan dilepaskan, tetapi riwayat transaksi tetap dipertahankan.');">
@@ -203,14 +203,15 @@
 
                                     {% else %}
 
-                                        <button type="button"
-                                                class="btn btn-sm btn-outline-secondary"
-                                                disabled>
+                                        <!-- ACTIVATE -->
+                                        <a href="{{ url_for('admin.activate_staff', staff_id=staff.id) }}"
+                                           class="btn btn-sm btn-outline-success"
+                                           title="Aktifkan Kembali Staff">
 
-                                            <i class="fa-solid fa-ban me-1"></i>
-                                            Nonaktif
+                                            <i class="fa-solid fa-user-check me-1"></i>
+                                            Aktifkan
 
-                                        </button>
+                                        </a>
 
                                     {% endif %}
 

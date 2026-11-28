@@ -1,3 +1,4 @@
+
 {% extends "base.html" %}
 
 {% block title %}Dashboard Staff | Inventaris Kominfo{% endblock %}
@@ -21,6 +22,8 @@
 </section>
 
 <section class="row g-3 g-xl-4 dashboard-stats">
+
+    <!-- TOTAL ASET RUANGAN -->
     <div class="col-md-6 col-xl-4">
         <article class="stat-card stat-card--blue">
             <div class="stat-card-top">
@@ -28,11 +31,12 @@
                 <span class="stat-caption">INVENTARIS</span>
             </div>
             <p>Total Aset Ruangan</p>
-            <h2>—</h2>
-            <small>Menunggu integrasi data aset</small>
+            <h2>{{ total_room_assets }}</h2>
+            <small>Aset aktif di ruangan Anda</small>
         </article>
     </div>
 
+    <!-- TOTAL PERMINTAAN ASET -->
     <div class="col-md-6 col-xl-4">
         <article class="stat-card stat-card--teal">
             <div class="stat-card-top">
@@ -40,11 +44,12 @@
                 <span class="stat-caption">PENGAJUAN</span>
             </div>
             <p>Permintaan Aset</p>
-            <h2>—</h2>
-            <small>Menunggu integrasi data permintaan</small>
+            <h2>{{ total_distribution_requests }}</h2>
+            <small>Total pengajuan distribusi Anda</small>
         </article>
     </div>
 
+    <!-- TOTAL PENGEMBALIAN -->
     <div class="col-md-6 col-xl-4">
         <article class="stat-card stat-card--slate">
             <div class="stat-card-top">
@@ -52,10 +57,11 @@
                 <span class="stat-caption">PENGEMBALIAN</span>
             </div>
             <p>Pengembalian</p>
-            <h2>—</h2>
-            <small>Menunggu integrasi data pengembalian</small>
+            <h2>{{ total_return_requests }}</h2>
+            <small>Total pengajuan pengembalian Anda</small>
         </article>
     </div>
+
 </section>
 
 <section class="content-panel mt-4">

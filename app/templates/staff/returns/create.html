@@ -1,0 +1,416 @@
+
+{% extends "base.html" %}
+
+{% block title %}Ajukan Pengembalian Aset | Inventaris Kominfo{% endblock %}
+
+{% block content %}
+
+<div class="container-fluid py-4">
+
+    <!-- PAGE HEADING -->
+    <div class="mb-4">
+        <span class="text-primary fw-semibold small">
+            LAYANAN STAFF / PENGEMBALIAN ASET
+        </span>
+
+        <h2 class="fw-bold mb-1">
+            Ajukan Pengembalian Aset
+        </h2>
+
+        <p class="text-muted mb-0">
+            Ajukan pengembalian aset yang berada di ruangan kerja Anda.
+        </p>
+    </div>
+
+
+    <!-- INFORMATION -->
+    <div class="alert alert-info border-0 mb-4">
+        <div class="d-flex align-items-start gap-3">
+
+            <i class="fa-solid fa-circle-info fs-4 mt-1"></i>
+
+            <div>
+                <h6 class="fw-semibold mb-1">
+                    Informasi Pengembalian
+                </h6>
+
+                <p class="small mb-0">
+                    Pengajuan pengembalian akan dikirim kepada Admin
+                    untuk diperiksa. Admin akan menentukan apakah aset
+                    dapat diterima kembali ke gudang.
+                </p>
+            </div>
+
+        </div>
+    </div>
+
+
+    <!-- FORM CARD -->
+    <div class="card border-0 shadow-sm">
+
+        <div class="card-header bg-white py-3">
+            <h5 class="fw-semibold mb-0">
+                <i class="fa-solid fa-rotate-left text-primary me-2"></i>
+                Formulir Pengembalian Aset
+            </h5>
+        </div>
+
+
+        <div class="card-body p-4">
+
+            <form method="POST">
+
+                {{ form.hidden_tag() }}
+
+
+                <!-- RETURN ITEM SECTION -->
+                <div class="d-flex flex-wrap justify-content-between
+                            align-items-center gap-2 mb-3">
+
+                    <div>
+                        <h6 class="fw-bold mb-1">
+                            Daftar Aset yang Dikembalikan
+                        </h6>
+
+                        <p class="text-muted small mb-0">
+                            Pilih aset dan laporkan kondisinya saat ini.
+                        </p>
+                    </div>
+
+                    <button type="button"
+                            class="btn btn-outline-primary btn-sm"
+                            id="add-item-btn">
+
+                        <i class="fa-solid fa-plus me-1"></i>
+                        Tambah Aset
+
+                    </button>
+
+                </div>
+
+
+                <!-- RETURN ITEM LIST -->
+                <div id="request-items-container">
+
+                    {% for entry in form.items.entries %}
+
+                    <div class="request-item-row border rounded-3 p-3 mb-3">
+
+                        <div class="d-flex justify-content-between
+                                    align-items-center mb-3">
+
+                            <span class="fw-semibold text-primary item-number">
+                                Aset {{ loop.index }}
+                            </span>
+
+                            <button type="button"
+                                    class="btn btn-sm btn-outline-danger remove-item-btn"
+                                    aria-label="Hapus aset">
+
+                                <i class="fa-solid fa-trash"></i>
+
+                            </button>
+
+                        </div>
+
+
+                        <div class="row g-3">
+
+                            <!-- ASSET -->
+                            <div class="col-md-7">
+
+                                {{ entry.form.asset_id.label(
+                                    class="form-label fw-semibold"
+                                ) }}
+
+                                {{ entry.form.asset_id(
+                                    class="form-select asset-select" ~
+                                    (" is-invalid" if entry.form.asset_id.errors else "")
+                                ) }}
+
+                                {% if entry.form.asset_id.errors %}
+
+                                    <div class="invalid-feedback d-block">
+                                        {% for error in entry.form.asset_id.errors %}
+                                            <div>{{ error }}</div>
+                                        {% endfor %}
+                                    </div>
+
+                                {% endif %}
+
+                            </div>
+
+
+                            <!-- REPORTED CONDITION -->
+                            <div class="col-md-5">
+
+                                {{ entry.form.reported_condition.label(
+                                    class="form-label fw-semibold"
+                                ) }}
+
+                                {{ entry.form.reported_condition(
+                                    class="form-select condition-select" ~
+                                    (" is-invalid" if entry.form.reported_condition.errors else "")
+                                ) }}
+
+                                {% if entry.form.reported_condition.errors %}
+
+                                    <div class="invalid-feedback d-block">
+                                        {% for error in entry.form.reported_condition.errors %}
+                                            <div>{{ error }}</div>
+                                        {% endfor %}
+                                    </div>
+
+                                {% endif %}
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                    {% endfor %}
+
+                </div>
+
+
+                <!-- FIELD LIST ERRORS -->
+                {% if form.items.errors %}
+
+                    <div class="alert alert-danger mt-3">
+
+                        <i class="fa-solid fa-triangle-exclamation me-2"></i>
+
+                        {% for error in form.items.errors %}
+                            <div>{{ error }}</div>
+                        {% endfor %}
+
+                    </div>
+
+                {% endif %}
+
+
+                <div class="form-text mb-4">
+                    Maksimal 20 aset dalam satu pengajuan.
+                    Setiap aset hanya boleh diajukan satu kali.
+                </div>
+
+
+                <hr class="my-4">
+
+
+                <!-- RETURN REASON -->
+                <div class="mb-4">
+
+                    {{ form.reason.label(
+                        class="form-label fw-semibold"
+                    ) }}
+
+                    {{ form.reason(
+                        class="form-control" ~
+                        (" is-invalid" if form.reason.errors else ""),
+                        rows="4",
+                        maxlength="2000",
+                        placeholder="Jelaskan alasan pengembalian aset..."
+                    ) }}
+
+                    {% if form.reason.errors %}
+
+                        <div class="invalid-feedback d-block">
+                            {% for error in form.reason.errors %}
+                                <div>{{ error }}</div>
+                            {% endfor %}
+                        </div>
+
+                    {% else %}
+
+                        <div class="form-text">
+                            Jelaskan alasan pengembalian secara singkat dan jelas.
+                        </div>
+
+                    {% endif %}
+
+                </div>
+
+
+                <!-- SUBMISSION INFORMATION -->
+                <div class="alert alert-light border mb-4">
+
+                    <div class="d-flex align-items-start gap-3">
+
+                        <i class="fa-solid fa-shield-halved text-primary fs-4 mt-1"></i>
+
+                        <div>
+                            <h6 class="fw-semibold mb-1">
+                                Informasi Pemeriksaan
+                            </h6>
+
+                            <p class="small text-muted mb-0">
+                                Kondisi yang Anda laporkan akan menjadi
+                                informasi awal. Admin tetap akan memeriksa
+                                kondisi aset sebelum menerima pengembalian.
+                            </p>
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <!-- ACTION BUTTONS -->
+                <div class="d-flex flex-wrap justify-content-end gap-2">
+
+                    <a href="{{ url_for('staff.dashboard') }}"
+                       class="btn btn-light border px-4">
+
+                        Batal
+
+                    </a>
+
+                    {{ form.submit(
+                        class="btn btn-primary px-4",
+                        value="Ajukan Pengembalian"
+                    ) }}
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- JAVASCRIPT: DYNAMIC ASSET ROWS -->
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const container = document.getElementById("request-items-container");
+    const addButton = document.getElementById("add-item-btn");
+
+    const MAX_ITEMS = 20;
+
+
+    function updateRows() {
+
+        const rows = container.querySelectorAll(".request-item-row");
+
+        rows.forEach(function (row, index) {
+
+            row.querySelector(".item-number").textContent =
+                "Aset " + (index + 1);
+
+            const removeButton =
+                row.querySelector(".remove-item-btn");
+
+            removeButton.disabled = rows.length === 1;
+
+        });
+
+        addButton.disabled = rows.length >= MAX_ITEMS;
+
+    }
+
+
+    function reindexRows() {
+
+        const rows = container.querySelectorAll(".request-item-row");
+
+        rows.forEach(function (row, index) {
+
+            row.querySelectorAll("input, select").forEach(function (field) {
+
+                if (field.name) {
+                    field.name = field.name.replace(
+                        /items-\d+-/,
+                        "items-" + index + "-"
+                    );
+                }
+
+                if (field.id) {
+                    field.id = field.id.replace(
+                        /items-\d+-/,
+                        "items-" + index + "-"
+                    );
+                }
+
+            });
+
+            row.querySelectorAll("label").forEach(function (label) {
+
+                if (label.htmlFor) {
+                    label.htmlFor = label.htmlFor.replace(
+                        /items-\d+-/,
+                        "items-" + index + "-"
+                    );
+                }
+
+            });
+
+        });
+
+        updateRows();
+
+    }
+
+
+    addButton.addEventListener("click", function () {
+
+        const rows = container.querySelectorAll(".request-item-row");
+
+        if (rows.length >= MAX_ITEMS) {
+            return;
+        }
+
+        const newRow = rows[0].cloneNode(true);
+
+        // Reset pilihan aset.
+        newRow.querySelectorAll("select").forEach(function (select) {
+            select.selectedIndex = 0;
+        });
+
+        // Hapus tampilan error dari baris salinan.
+        newRow.querySelectorAll(".invalid-feedback").forEach(function (error) {
+            error.remove();
+        });
+
+        newRow.querySelectorAll(".is-invalid").forEach(function (field) {
+            field.classList.remove("is-invalid");
+        });
+
+        container.appendChild(newRow);
+
+        reindexRows();
+
+    });
+
+
+    container.addEventListener("click", function (event) {
+
+        const removeButton = event.target.closest(".remove-item-btn");
+
+        if (!removeButton) {
+            return;
+        }
+
+        const rows = container.querySelectorAll(".request-item-row");
+
+        if (rows.length <= 1) {
+            return;
+        }
+
+        removeButton.closest(".request-item-row").remove();
+
+        reindexRows();
+
+    });
+
+
+    updateRows();
+
+});
+</script>
+
+{% endblock %}

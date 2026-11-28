@@ -55,6 +55,20 @@
                         <div class="small">
                             Username: {{ staff.username }}
                         </div>
+
+                        <div class="small mt-1">
+
+                            {% if staff.is_active %}
+                                <span class="badge bg-success">
+                                    Aktif
+                                </span>
+                            {% else %}
+                                <span class="badge bg-secondary">
+                                    Nonaktif
+                                </span>
+                            {% endif %}
+
+                        </div>
                     </div>
 
                 </div>
@@ -131,32 +145,77 @@
                     <!-- ROOM -->
                     <div class="col-12">
 
-                        {{ form.room_id.label(
-                            class="form-label fw-semibold"
-                        ) }}
+                        {% if staff.is_active %}
 
-                        {{ form.room_id(
-                            class="form-select" ~
-                            (" is-invalid" if form.room_id.errors else "")
-                        ) }}
+                            {{ form.room_id.label(
+                                class="form-label fw-semibold"
+                            ) }}
 
-                        {% if form.room_id.errors %}
-                            <div class="invalid-feedback d-block">
-                                {% for error in form.room_id.errors %}
-                                    <div>{{ error }}</div>
-                                {% endfor %}
-                            </div>
+                            {{ form.room_id(
+                                class="form-select" ~
+                                (" is-invalid" if form.room_id.errors else "")
+                            ) }}
+
+                            {% if form.room_id.errors %}
+                                <div class="invalid-feedback d-block">
+                                    {% for error in form.room_id.errors %}
+                                        <div>{{ error }}</div>
+                                    {% endfor %}
+                                </div>
+                            {% else %}
+                                <div class="form-text">
+                                    Pilih ruangan aktif yang belum ditempati
+                                    staff lain. Ruangan saat ini tetap dapat
+                                    dipertahankan.
+                                </div>
+                            {% endif %}
+
                         {% else %}
-                            <div class="form-text">
-                                Pilih ruangan aktif yang belum ditempati staff lain.
-                                Ruangan saat ini tetap dapat dipertahankan.
+
+                            <!--
+                                Staff nonaktif tidak memiliki pilihan ruangan.
+                                Nilai 0 dikirim agar SelectField dapat divalidasi.
+                            -->
+                            <input type="hidden"
+                                   name="room_id"
+                                   value="0">
+
+                            <label class="form-label fw-semibold">
+                                Penempatan Ruangan
+                            </label>
+
+                            <div class="alert alert-warning border-0 mb-0">
+
+                                <div class="d-flex align-items-start gap-2">
+
+                                    <i class="fa-solid fa-triangle-exclamation mt-1"></i>
+
+                                    <div>
+                                        <div class="fw-semibold">
+                                            Akun Staff Nonaktif
+                                        </div>
+
+                                        <div class="small">
+                                            Akun ini sedang nonaktif dan tidak
+                                            memiliki penempatan ruangan.
+
+                                            Ruangan dapat ditetapkan kembali
+                                            melalui prosedur aktivasi akun.
+                                        </div>
+                                    </div>
+
+                                </div>
+
                             </div>
+
                         {% endif %}
 
                     </div>
 
 
+                    <!-- PASSWORD SECTION -->
                     <div class="col-12">
+
                         <hr class="my-1">
 
                         <h6 class="fw-semibold mb-0">
@@ -165,8 +224,10 @@
                         </h6>
 
                         <p class="text-muted small mb-0 mt-2">
-                            Kosongkan kedua field password jika tidak ingin mengubah password.
+                            Kosongkan kedua field password jika tidak ingin
+                            mengubah password.
                         </p>
+
                     </div>
 
 
@@ -238,7 +299,9 @@
 
                     <a href="{{ url_for('admin.staffs') }}"
                        class="btn btn-light border px-4">
+
                         Batal
+
                     </a>
 
                     <button type="submit"

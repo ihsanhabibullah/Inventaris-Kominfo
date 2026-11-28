@@ -1,0 +1,326 @@
+
+{% extends "base.html" %}
+
+{% block title %}Detail Transaksi | Inventaris Kominfo{% endblock %}
+
+{% block content %}
+
+<div class="container-fluid py-4">
+
+    <!-- PAGE HEADING -->
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+
+        <div>
+            <span class="text-primary fw-semibold small">
+                AKTIVITAS INVENTARIS
+            </span>
+
+            <h2 class="fw-bold mb-1">
+                Detail Transaksi
+            </h2>
+
+            <p class="text-muted mb-0">
+                Informasi lengkap aktivitas transaksi inventaris.
+            </p>
+        </div>
+
+        <div class="d-flex flex-wrap gap-2">
+
+            <a href="{{ url_for('admin.transaction_history') }}"
+               class="btn btn-outline-secondary">
+
+                <i class="fa-solid fa-arrow-left me-1"></i>
+                Kembali
+
+            </a>
+
+            <a href="{{ url_for(
+                'admin.print_transaction_detail',
+                transaction_id=transaction.id
+            ) }}"
+               target="_blank"
+               rel="noopener"
+               class="btn btn-primary">
+
+                <i class="fa-solid fa-print me-1"></i>
+                Cetak Detail
+
+            </a>
+
+        </div>
+
+    </div>
+
+
+    <!-- TRANSACTION INFORMATION -->
+    <div class="card border-0 shadow-sm mb-4">
+
+        <div class="card-body">
+
+            <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
+
+                <div>
+                    <h5 class="fw-semibold mb-1">
+                        Informasi Transaksi
+                    </h5>
+
+                    <span class="text-muted small">
+                        {{ transaction.transaction_code }}
+                    </span>
+                </div>
+
+                {% if transaction.transaction_type == "RECEIPT" %}
+
+                    <span class="badge bg-success-subtle text-success rounded-pill px-3 py-2">
+                        Barang Masuk
+                    </span>
+
+                {% elif transaction.transaction_type == "DISTRIBUTION" %}
+
+                    <span class="badge bg-primary-subtle text-primary rounded-pill px-3 py-2">
+                        Distribusi
+                    </span>
+
+                {% elif transaction.transaction_type == "RETURN" %}
+
+                    <span class="badge bg-warning-subtle text-warning-emphasis rounded-pill px-3 py-2">
+                        Pengembalian
+                    </span>
+
+                {% elif transaction.transaction_type == "DISPOSAL" %}
+
+                    <span class="badge bg-secondary-subtle text-secondary rounded-pill px-3 py-2">
+                        Penghapusan Aset
+                    </span>
+
+                {% else %}
+
+                    <span class="badge bg-secondary-subtle text-secondary rounded-pill px-3 py-2">
+                        Tidak Diketahui
+                    </span>
+
+                {% endif %}
+
+            </div>
+
+
+            <div class="row g-4">
+
+                <div class="col-12 col-md-6 col-xl-3">
+                    <small class="text-muted d-block mb-1">
+                        Kode Transaksi
+                    </small>
+
+                    <span class="fw-semibold">
+                        {{ transaction.transaction_code }}
+                    </span>
+                </div>
+
+
+                <div class="col-12 col-md-6 col-xl-3">
+                    <small class="text-muted d-block mb-1">
+                        Tanggal Transaksi
+                    </small>
+
+                    <span class="fw-semibold">
+                        {{ transaction.transaction_date.strftime('%d-%m-%Y %H:%M') if transaction.transaction_date else '-' }}
+                    </span>
+                </div>
+
+
+                <div class="col-12 col-md-6 col-xl-3">
+                    <small class="text-muted d-block mb-1">
+                        Ruangan Asal
+                    </small>
+
+                    <span class="fw-semibold">
+                        {{ transaction.source_room.room_name if transaction.source_room else '-' }}
+                    </span>
+                </div>
+
+
+                <div class="col-12 col-md-6 col-xl-3">
+                    <small class="text-muted d-block mb-1">
+                        Ruangan Tujuan
+                    </small>
+
+                    <span class="fw-semibold">
+                        {{ transaction.destination_room.room_name if transaction.destination_room else '-' }}
+                    </span>
+                </div>
+
+
+                <div class="col-12 col-md-6">
+                    <small class="text-muted d-block mb-1">
+                        Dilakukan Oleh
+                    </small>
+
+                    <span class="fw-semibold">
+                        {{ transaction.performer.full_name if transaction.performer else '-' }}
+                    </span>
+                </div>
+
+
+                <div class="col-12 col-md-6">
+                    <small class="text-muted d-block mb-1">
+                        Jumlah Aset
+                    </small>
+
+                    <span class="fw-semibold">
+                        {{ transaction.details|length }} Aset
+                    </span>
+                </div>
+
+
+                <div class="col-12">
+                    <small class="text-muted d-block mb-1">
+                        Catatan Transaksi
+                    </small>
+
+                    <span>
+                        {{ transaction.notes or '-' }}
+                    </span>
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- ASSET DETAILS -->
+    <div class="card border-0 shadow-sm">
+
+        <div class="card-body">
+
+            <div class="mb-4">
+                <h5 class="fw-semibold mb-1">
+                    <i class="fa-solid fa-boxes-stacked me-2 text-primary"></i>
+                    Daftar Aset
+                </h5>
+
+                <p class="text-muted small mb-0">
+                    Aset yang tercatat dalam transaksi ini.
+                </p>
+            </div>
+
+
+            <div class="table-responsive">
+
+                <table class="table table-hover align-middle">
+
+                    <thead class="table-light">
+                        <tr>
+                            <th>No.</th>
+                            <th>Nomor Inventaris</th>
+                            <th>Nama Barang</th>
+                            <th>Nomor Seri</th>
+                            <th>Kondisi Sebelum</th>
+                            <th>Kondisi Sesudah</th>
+                            <th>Catatan Aset</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for detail in transaction.details %}
+
+                        <tr>
+
+                            <td>{{ loop.index }}</td>
+
+                            <td>
+                                <span class="fw-semibold text-primary">
+                                    {{ detail.asset.inventory_number if detail.asset else '-' }}
+                                </span>
+                            </td>
+
+                            <td>
+                                {{ detail.asset.item.item_name
+                                   if detail.asset and detail.asset.item
+                                   else '-' }}
+                            </td>
+
+                            <td>
+                                {{ detail.asset.serial_number
+                                   if detail.asset and detail.asset.serial_number
+                                   else '-' }}
+                            </td>
+
+                            <td>
+                                {% if detail.condition_before == "good" %}
+                                    <span class="badge bg-success-subtle text-success">
+                                        Baik
+                                    </span>
+                                {% elif detail.condition_before == "needs_repair" %}
+                                    <span class="badge bg-warning-subtle text-warning-emphasis">
+                                        Perlu Diperbaiki
+                                    </span>
+                                {% elif detail.condition_before == "unusable" %}
+                                    <span class="badge bg-danger-subtle text-danger">
+                                        Tidak Dapat Digunakan
+                                    </span>
+                                {% else %}
+                                    -
+                                {% endif %}
+                            </td>
+
+                            <td>
+                                {% if detail.condition_after == "good" %}
+                                    <span class="badge bg-success-subtle text-success">
+                                        Baik
+                                    </span>
+                                {% elif detail.condition_after == "needs_repair" %}
+                                    <span class="badge bg-warning-subtle text-warning-emphasis">
+                                        Perlu Diperbaiki
+                                    </span>
+                                {% elif detail.condition_after == "unusable" %}
+                                    <span class="badge bg-danger-subtle text-danger">
+                                        Tidak Dapat Digunakan
+                                    </span>
+                                {% else %}
+                                    -
+                                {% endif %}
+                            </td>
+
+                            <td>
+                                {{ detail.notes or '-' }}
+                            </td>
+
+                        </tr>
+
+                        {% else %}
+
+                        <tr>
+                            <td colspan="7"
+                                class="text-center text-muted py-5">
+
+                                <i class="fa-solid fa-box-open fs-2 mb-3 d-block"></i>
+
+                                <h6 class="fw-semibold">
+                                    Tidak Ada Detail Aset
+                                </h6>
+
+                                <p class="small mb-0">
+                                    Belum ada aset yang tercatat pada transaksi ini.
+                                </p>
+
+                            </td>
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

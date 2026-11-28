@@ -1,0 +1,175 @@
+
+{% extends "base.html" %}
+
+{% block title %}Aktivasi Staff | Inventaris Kominfo{% endblock %}
+
+{% block content %}
+
+<div class="container-fluid py-4">
+
+    <!-- PAGE HEADING -->
+    <div class="mb-4">
+
+        <span class="text-primary fw-semibold small">
+            MANAJEMEN PENGGUNA / STAFF
+        </span>
+
+        <h2 class="fw-bold mb-1">
+            Aktivasi Kembali Staff
+        </h2>
+
+        <p class="text-muted mb-0">
+            Aktifkan kembali akun staff dan tetapkan ruangan penempatannya.
+        </p>
+
+    </div>
+
+
+    <!-- FORM CARD -->
+    <div class="card border-0 shadow-sm">
+
+        <div class="card-header bg-white py-3">
+
+            <h5 class="fw-semibold mb-0">
+                <i class="fa-solid fa-user-check text-primary me-2"></i>
+                Informasi Aktivasi Staff
+            </h5>
+
+        </div>
+
+
+        <div class="card-body p-4">
+
+            <!-- STAFF INFORMATION -->
+            <div class="alert alert-primary border-0 mb-4">
+
+                <div class="d-flex align-items-center gap-3">
+
+                    <i class="fa-solid fa-circle-user fs-2"></i>
+
+                    <div>
+
+                        <div class="fw-semibold">
+                            {{ staff.full_name }}
+                        </div>
+
+                        <div class="small">
+                            Username: {{ staff.username }}
+                        </div>
+
+                        <div class="small mt-1">
+                            <span class="badge bg-secondary">
+                                Nonaktif
+                            </span>
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <!-- INFORMATION NOTICE -->
+            <div class="alert alert-warning border-0 mb-4">
+
+                <div class="d-flex align-items-start gap-2">
+
+                    <i class="fa-solid fa-triangle-exclamation mt-1"></i>
+
+                    <div>
+
+                        <div class="fw-semibold">
+                            Perhatian
+                        </div>
+
+                        <div class="small">
+                            Akun staff akan diaktifkan kembali setelah
+                            ruangan penempatan berhasil ditetapkan.
+                            Pilih ruangan aktif bertipe OFFICE yang
+                            belum ditempati staff lain.
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <!-- ACTIVATION FORM -->
+            <form method="POST">
+
+                {{ form.hidden_tag() }}
+
+                <div class="row g-4">
+
+                    <!-- ROOM -->
+                    <div class="col-12">
+
+                        {{ form.room_id.label(
+                            class="form-label fw-semibold"
+                        ) }}
+
+                        {{ form.room_id(
+                            class="form-select" ~
+                            (" is-invalid" if form.room_id.errors else "")
+                        ) }}
+
+                        {% if form.room_id.errors %}
+
+                            <div class="invalid-feedback d-block">
+
+                                {% for error in form.room_id.errors %}
+                                    <div>{{ error }}</div>
+                                {% endfor %}
+
+                            </div>
+
+                        {% else %}
+
+                            <div class="form-text">
+                                Pilih satu ruangan aktif yang belum
+                                ditempati staff lain.
+                            </div>
+
+                        {% endif %}
+
+                    </div>
+
+                </div>
+
+
+                <hr class="my-4">
+
+
+                <!-- ACTION BUTTONS -->
+                <div class="d-flex flex-wrap justify-content-end gap-2">
+
+                    <a href="{{ url_for('admin.staffs') }}"
+                       class="btn btn-light border px-4">
+
+                        Batal
+
+                    </a>
+
+
+                    <button type="submit"
+                            class="btn btn-success px-4">
+
+                        <i class="fa-solid fa-user-check me-2"></i>
+                        Aktifkan Akun Staff
+
+                    </button>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

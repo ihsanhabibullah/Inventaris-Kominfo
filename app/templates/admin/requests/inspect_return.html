@@ -1,0 +1,236 @@
+
+{% extends "base.html" %}
+
+{% block title %}Pemeriksaan Pengembalian Aset{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+
+    <!-- Header -->
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
+        <div>
+            <h4 class="fw-bold mb-1">Pemeriksaan Pengembalian Aset</h4>
+            <p class="text-muted mb-0">
+                Periksa kondisi setiap aset sebelum menerima atau menolak pengembaliannya.
+            </p>
+        </div>
+
+        <a href="{{ url_for('admin.request_detail', request_id=request.id) }}"
+           class="btn btn-outline-secondary">
+            <i class="fas fa-arrow-left me-1"></i>
+            Kembali
+        </a>
+    </div>
+
+    <!-- Informasi Permintaan -->
+    <div class="card border-0 shadow-sm mb-4">
+        <div class="card-header bg-white py-3">
+            <h6 class="fw-bold mb-0">Informasi Permintaan</h6>
+        </div>
+
+        <div class="card-body">
+            <div class="row g-3">
+
+                <div class="col-md-6">
+                    <small class="text-muted">Kode Permintaan</small>
+                    <div class="fw-semibold">
+                        {{ request.request_code }}
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <small class="text-muted">Pemohon</small>
+                    <div class="fw-semibold">
+                        {{ request.requester.full_name }}
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <small class="text-muted">Ruangan Asal</small>
+                    <div class="fw-semibold">
+                        {{ request.requester_room.room_name }}
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <small class="text-muted">Tanggal Pengajuan</small>
+                    <div class="fw-semibold">
+                        {{ request.requested_at.strftime('%d-%m-%Y %H:%M') }}
+                    </div>
+                </div>
+
+                <div class="col-12">
+                    <small class="text-muted">Alasan Pengembalian</small>
+                    <div>{{ request.reason or '-' }}</div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- Form Pemeriksaan -->
+    <form method="POST"
+          action="{{ url_for('admin.inspect_return_request', request_id=request.id) }}">
+
+        {{ form.hidden_tag() }}
+
+        <div class="card border-0 shadow-sm mb-4">
+
+            <div class="card-header bg-white py-3">
+                <h6 class="fw-bold mb-0">Rincian Pemeriksaan Aset</h6>
+            </div>
+
+            <div class="card-body">
+
+                {% for item_form in form.items %}
+                    {% set detail = detail_items[loop.index0] %}
+
+                    <div class="border rounded-3 p-3 mb-3">
+
+                        <div class="d-flex justify-content-between flex-wrap gap-2 mb-3">
+
+                            <div>
+                                <h6 class="fw-bold mb-1">
+                                    {{ detail.asset.item.item_name }}
+                                </h6>
+
+                                <div class="small text-muted">
+                                    Nomor Inventaris:
+                                    <strong>{{ detail.asset.inventory_number }}</strong>
+                                </div>
+
+                                <div class="small text-muted">
+                                    Nomor Seri:
+                                    {{ detail.asset.serial_number or '-' }}
+                                </div>
+
+                                <div class="small text-muted">
+                                    Kondisi Dilaporkan:
+                                    {{ {
+                                        'good': 'Baik',
+                                        'needs_repair': 'Perlu Diperbaiki',
+                                        'unusable': 'Tidak Dapat Digunakan'
+                                    }.get(detail.reported_condition, '-') }}
+                                </div>
+                            </div>
+
+                            <span class="badge bg-primary-subtle text-primary align-self-start">
+                                Aset {{ loop.index }}
+                            </span>
+
+                        </div>
+
+                        {{ item_form.detail_id }}
+
+                        <div class="row g-3">
+
+                            <!-- Keputusan -->
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold">
+                                    Keputusan Pemeriksaan
+                                </label>
+
+                                {{ item_form.decision(class="form-select") }}
+
+                                {% for error in item_form.decision.errors %}
+                                    <div class="text-danger small mt-1">
+                                        {{ error }}
+                                    </div>
+                                {% endfor %}
+                            </div>
+
+                            <!-- Kondisi Diterima -->
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold">
+                                    Kondisi Saat Diterima
+                                </label>
+
+                                {{ item_form.received_condition(class="form-select") }}
+
+                                {% for error in item_form.received_condition.errors %}
+                                    <div class="text-danger small mt-1">
+                                        {{ error }}
+                                    </div>
+                                {% endfor %}
+
+                                <small class="text-muted">
+                                    Wajib dipilih apabila pengembalian diterima.
+                                </small>
+                            </div>
+
+                            <!-- Catatan -->
+                            <div class="col-12">
+                                <label class="form-label fw-semibold">
+                                    Catatan Pemeriksaan
+                                </label>
+
+                                {{ item_form.admin_note(
+                                    class="form-control",
+                                    rows="2",
+                                    placeholder="Catatan kondisi atau alasan penolakan..."
+                                ) }}
+
+                                {% for error in item_form.admin_note.errors %}
+                                    <div class="text-danger small mt-1">
+                                        {{ error }}
+                                    </div>
+                                {% endfor %}
+                            </div>
+
+                        </div>
+                    </div>
+
+                {% endfor %}
+
+                {% for error in form.items.errors %}
+                    <div class="alert alert-danger py-2">
+                        {{ error }}
+                    </div>
+                {% endfor %}
+
+            </div>
+        </div>
+
+        <!-- Catatan Admin -->
+        <div class="card border-0 shadow-sm mb-4">
+
+            <div class="card-header bg-white py-3">
+                <h6 class="fw-bold mb-0">Catatan Pemeriksaan Admin</h6>
+            </div>
+
+            <div class="card-body">
+
+                {{ form.admin_notes(
+                    class="form-control",
+                    rows="3",
+                    placeholder="Catatan umum hasil pemeriksaan..."
+                ) }}
+
+                {% for error in form.admin_notes.errors %}
+                    <div class="text-danger small mt-1">
+                        {{ error }}
+                    </div>
+                {% endfor %}
+
+            </div>
+        </div>
+
+        <!-- Tombol -->
+        <div class="d-flex justify-content-end gap-2">
+
+            <a href="{{ url_for('admin.request_detail', request_id=request.id) }}"
+               class="btn btn-light border">
+                Batal
+            </a>
+
+            <button type="submit" class="btn btn-primary">
+                <i class="fas fa-save me-1"></i>
+                Simpan Hasil Pemeriksaan
+            </button>
+
+        </div>
+
+    </form>
+
+</div>
+{% endblock %}

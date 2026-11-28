@@ -1,7 +1,25 @@
+
+{% macro nav_link(endpoint, label, icon, active_endpoints) %}
+    {% set is_active = request.endpoint in active_endpoints %}
+
+    <a href="{{ url_for(endpoint) }}"
+       class="sidebar-link{% if is_active %} is-active{% endif %}"
+       {% if is_active %}aria-current="page"{% endif %}>
+        <i class="{{ icon }}"></i>
+        <span>{{ label }}</span>
+    </a>
+{% endmacro %}
+
+
 <aside class="app-sidebar" id="appSidebar">
+
+    <!-- HEADER -->
     <div class="sidebar-header">
         <a class="brand" href="{{ url_for('index') }}">
-            <span class="brand-mark"><i class="fa-solid fa-cubes-stacked"></i></span>
+            <span class="brand-mark">
+                <i class="fa-solid fa-cubes-stacked"></i>
+            </span>
+
             <span class="brand-copy">
                 <strong>INVENTARIS</strong>
                 <small>KOMINFO</small>
@@ -16,86 +34,304 @@
         </button>
     </div>
 
+
+    <!-- PROFILE -->
     <div class="sidebar-profile">
-        <span class="profile-avatar"><i class="fa-solid fa-user"></i></span>
+        <span class="profile-avatar">
+            <i class="fa-solid fa-user"></i>
+        </span>
+
         <span class="profile-copy">
             <strong>{{ current_user.full_name }}</strong>
-            <small>{{ 'Administrator' if current_user.role == 'admin' else 'Staff' }}</small>
+            <small>
+                {{ 'Administrator' if current_user.role == 'admin' else 'Staff' }}
+            </small>
         </span>
+
         <span class="online-indicator" title="Sesi aktif"></span>
     </div>
 
+
+    <!-- NAVIGATION -->
     <nav class="sidebar-nav" aria-label="Navigasi utama">
+
         {% if current_user.role == "admin" %}
+
             <p class="nav-section-label">MENU UTAMA</p>
 
-            <a href="{{ url_for('admin.dashboard') }}"
-               class="sidebar-link {{ 'is-active' if request.endpoint == 'admin.dashboard' else '' }}"
-               {% if request.endpoint == 'admin.dashboard' %}aria-current="page"{% endif %}>
-                <i class="fa-solid fa-chart-pie"></i>
-                <span>Dashboard</span>
-            </a>
+            {{ nav_link(
+                'admin.dashboard',
+                'Dashboard',
+                'fa-solid fa-chart-pie',
+                ['admin.dashboard']
+            ) }}
 
-            <p class="nav-section-label">MASTER DATA</p>
 
-            <span class="sidebar-link is-disabled" aria-disabled="true" title="Modul belum dibuat">
-                <i class="fa-solid fa-boxes-stacked"></i><span>Data Aset</span><em>Segera</em>
-            </span>
-            <span class="sidebar-link is-disabled" aria-disabled="true" title="Modul belum dibuat">
-                <i class="fa-solid fa-layer-group"></i><span>Jenis Barang</span><em>Segera</em>
-            </span>
-            <span class="sidebar-link is-disabled" aria-disabled="true" title="Modul belum dibuat">
-                <i class="fa-solid fa-tags"></i><span>Kategori</span><em>Segera</em>
-            </span>
-            <span class="sidebar-link is-disabled" aria-disabled="true" title="Modul belum dibuat">
-                <i class="fa-solid fa-door-open"></i><span>Ruangan</span><em>Segera</em>
-            </span>
-            <span class="sidebar-link is-disabled" aria-disabled="true" title="Modul belum dibuat">
-                <i class="fa-solid fa-users"></i><span>Pengguna</span><em>Segera</em>
-            </span>
+            <!-- MANAJEMEN INVENTARIS -->
+            {% set inventory_endpoints = [
+                'admin.assets',
+                'admin.create_asset',
+                'admin.edit_asset',
 
+                'admin.items',
+                'admin.create_item',
+                'admin.edit_item',
+                'admin.item_detail',
+
+                'admin.categories',
+                'admin.create_category',
+                'admin.edit_category',
+                'admin.category_detail',
+
+                'admin.rooms',
+                'admin.create_room',
+                'admin.edit_room',
+                'admin.room_detail'
+            ] %}
+
+            {% set inventory_active = request.endpoint in inventory_endpoints %}
+
+            <details class="sidebar-group{% if inventory_active %} is-active{% endif %}"
+                     {% if inventory_active %}open{% endif %}>
+
+                <summary class="sidebar-group-toggle">
+                    <i class="fa-solid fa-boxes-stacked"></i>
+                    <span>Manajemen Inventaris</span>
+                    <i class="fa-solid fa-chevron-down group-chevron"></i>
+                </summary>
+
+                <div class="sidebar-submenu">
+
+                    {{ nav_link(
+                        'admin.assets',
+                        'Data Aset',
+                        'fa-solid fa-box',
+                        [
+                            'admin.assets',
+                            'admin.create_asset',
+                            'admin.edit_asset'
+                        ]
+                    ) }}
+
+                    {{ nav_link(
+                        'admin.items',
+                        'Jenis Barang',
+                        'fa-solid fa-layer-group',
+                        [
+                            'admin.items',
+                            'admin.create_item',
+                            'admin.edit_item',
+                            'admin.item_detail'
+                        ]
+                    ) }}
+
+                    {{ nav_link(
+                        'admin.categories',
+                        'Kategori',
+                        'fa-solid fa-tags',
+                        [
+                            'admin.categories',
+                            'admin.create_category',
+                            'admin.edit_category',
+                            'admin.category_detail'
+                        ]
+                    ) }}
+
+                    {{ nav_link(
+                        'admin.rooms',
+                        'Ruangan',
+                        'fa-solid fa-door-open',
+                        [
+                            'admin.rooms',
+                            'admin.create_room',
+                            'admin.edit_room',
+                            'admin.room_detail'
+                        ]
+                    ) }}
+
+                </div>
+            </details>
+
+
+            <!-- MANAJEMEN PENGGUNA -->
+            {% set user_endpoints = [
+                'admin.staffs',
+                'admin.create_staff',
+                'admin.edit_staff',
+                'admin.activate_staff',
+                'admin.deactivate_staff'
+            ] %}
+
+            {% set user_active = request.endpoint in user_endpoints %}
+
+            <details class="sidebar-group{% if user_active %} is-active{% endif %}"
+                     {% if user_active %}open{% endif %}>
+
+                <summary class="sidebar-group-toggle">
+                    <i class="fa-solid fa-users"></i>
+                    <span>Manajemen Pengguna</span>
+                    <i class="fa-solid fa-chevron-down group-chevron"></i>
+                </summary>
+
+                <div class="sidebar-submenu">
+
+                    {{ nav_link(
+                        'admin.staffs',
+                        'Data Staff',
+                        'fa-solid fa-user-group',
+                        user_endpoints
+                    ) }}
+
+                </div>
+            </details>
+
+
+            <!-- OPERASIONAL -->
             <p class="nav-section-label">OPERASIONAL</p>
-            <span class="sidebar-link is-disabled" aria-disabled="true" title="Modul belum dibuat">
-                <i class="fa-solid fa-arrows-rotate"></i><span>Permintaan Aset</span><em>Segera</em>
-            </span>
-            <span class="sidebar-link is-disabled" aria-disabled="true" title="Modul belum dibuat">
-                <i class="fa-solid fa-clock-rotate-left"></i><span>Riwayat Transaksi</span><em>Segera</em>
-            </span>
-            <span class="sidebar-link is-disabled" aria-disabled="true" title="Modul belum dibuat">
-                <i class="fa-solid fa-chart-column"></i><span>Laporan</span><em>Segera</em>
-            </span>
+
+            {% set request_endpoints = [
+                'admin.requests',
+                'admin.request_detail',
+                'admin.review_request',
+                'admin.distribute_request',
+                'admin.inspect_return_request'
+            ] %}
+
+            {{ nav_link(
+                'admin.requests',
+                'Permintaan Aset',
+                'fa-solid fa-arrows-rotate',
+                request_endpoints
+            ) }}
+
+
+            <!-- AKTIVITAS INVENTARIS -->
+            {% set transaction_endpoints = [
+                'admin.transaction_history',
+                'admin.print_transaction_history',
+                'admin.transaction_detail',
+                'admin.print_transaction_detail'
+            ] %}
+
+            {% set transaction_active = request.endpoint in transaction_endpoints %}
+
+            <details class="sidebar-group{% if transaction_active %} is-active{% endif %}"
+                     {% if transaction_active %}open{% endif %}>
+
+                <summary class="sidebar-group-toggle">
+                    <i class="fa-solid fa-clock-rotate-left"></i>
+                    <span>Aktivitas Inventaris</span>
+                    <i class="fa-solid fa-chevron-down group-chevron"></i>
+                </summary>
+
+                <div class="sidebar-submenu">
+
+                    {{ nav_link(
+                        'admin.transaction_history',
+                        'Riwayat Transaksi',
+                        'fa-solid fa-clock',
+                        transaction_endpoints
+                    ) }}
+
+                </div>
+            </details>
+
 
         {% elif current_user.role == "staff" %}
+
             <p class="nav-section-label">MENU UTAMA</p>
 
-            <a href="{{ url_for('staff.dashboard') }}"
-               class="sidebar-link {{ 'is-active' if request.endpoint == 'staff.dashboard' else '' }}"
-               {% if request.endpoint == 'staff.dashboard' %}aria-current="page"{% endif %}>
-                <i class="fa-solid fa-chart-pie"></i>
-                <span>Dashboard</span>
-            </a>
+            {{ nav_link(
+                'staff.dashboard',
+                'Dashboard',
+                'fa-solid fa-chart-pie',
+                ['staff.dashboard']
+            ) }}
 
+
+            <!-- INVENTARIS RUANGAN -->
             <p class="nav-section-label">INVENTARIS RUANGAN</p>
-            <span class="sidebar-link is-disabled" aria-disabled="true" title="Modul belum dibuat">
-                <i class="fa-solid fa-box"></i><span>Aset Ruangan</span><em>Segera</em>
-            </span>
-            <span class="sidebar-link is-disabled" aria-disabled="true" title="Modul belum dibuat">
-                <i class="fa-solid fa-paper-plane"></i><span>Permintaan Aset</span><em>Segera</em>
-            </span>
-            <span class="sidebar-link is-disabled" aria-disabled="true" title="Modul belum dibuat">
-                <i class="fa-solid fa-arrow-rotate-left"></i><span>Pengembalian</span><em>Segera</em>
-            </span>
-            <span class="sidebar-link is-disabled" aria-disabled="true" title="Modul belum dibuat">
-                <i class="fa-solid fa-clock-rotate-left"></i><span>Riwayat</span><em>Segera</em>
-            </span>
+
+            {{ nav_link(
+                'staff.assets',
+                'Aset Ruangan',
+                'fa-solid fa-boxes-stacked',
+                ['staff.assets']
+            ) }}
+
+
+            <!-- PERMINTAAN ASET DAN PENGEMBALIAN -->
+
+            {% set staff_request_endpoints = [
+                'staff.create_request',
+                'staff.requests',
+                'staff.request_detail',
+                'staff.create_return_request',
+                'staff.return_request_detail'
+            ] %}
+
+            <!-- Endpoint yang termasuk halaman riwayat -->
+            {% set staff_history_endpoints = [
+                'staff.requests',
+                'staff.request_detail',
+                'staff.return_request_detail'
+            ] %}
+
+            {% set staff_request_active = request.endpoint in staff_request_endpoints %}
+            {% set staff_history_active = request.endpoint in staff_history_endpoints %}
+
+            <details class="sidebar-group{% if staff_request_active %} is-active{% endif %}"
+                     {% if staff_request_active %}open{% endif %}>
+
+                <summary class="sidebar-group-toggle">
+                    <i class="fa-solid fa-paper-plane"></i>
+                    <span>Permintaan Aset</span>
+                    <i class="fa-solid fa-chevron-down group-chevron"></i>
+                </summary>
+
+                <div class="sidebar-submenu">
+
+                    {{ nav_link(
+                        'staff.create_request',
+                        'Ajukan Permintaan',
+                        'fa-solid fa-plus',
+                        ['staff.create_request']
+                    ) }}
+
+                    {{ nav_link(
+                        'staff.requests',
+                        'Riwayat Permintaan',
+                        'fa-solid fa-clock-rotate-left',
+                        staff_history_endpoints
+                    ) }}
+
+                    {{ nav_link(
+                        'staff.create_return_request',
+                        'Ajukan Pengembalian',
+                        'fa-solid fa-arrow-rotate-left',
+                        ['staff.create_return_request']
+                    ) }}
+
+                </div>
+            </details>
+
         {% endif %}
+
     </nav>
 
+
+    <!-- FOOTER -->
     <div class="sidebar-footer">
-        <span class="sidebar-footer-icon"><i class="fa-solid fa-shield-halved"></i></span>
+
+        <span class="sidebar-footer-icon">
+            <i class="fa-solid fa-shield-halved"></i>
+        </span>
+
         <span>
             <strong>Akses Terproteksi</strong>
             <small>Hak akses {{ current_user.role|capitalize }}</small>
         </span>
+
     </div>
+
 </aside>

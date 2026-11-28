@@ -1,0 +1,523 @@
+
+{% extends "base.html" %}
+
+{% block title %}Detail Permintaan Aset{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+
+    <!-- Header -->
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+        <div>
+            <h4 class="fw-bold mb-1">Detail Permintaan Aset</h4>
+            <p class="text-muted mb-0">
+                Informasi lengkap permintaan aset dari staf.
+            </p>
+        </div>
+
+        <a href="{{ url_for('admin.requests') }}"
+           class="btn btn-outline-secondary">
+            <i class="fa-solid fa-arrow-left me-1"></i>
+            Kembali
+        </a>
+    </div>
+
+    <!-- Informasi Permintaan -->
+    <div class="card border-0 shadow-sm mb-4">
+
+        <div class="card-header bg-white py-3">
+            <h6 class="fw-bold mb-0">
+                <i class="fa-solid fa-file-lines me-2"></i>
+                Informasi Permintaan
+            </h6>
+        </div>
+
+        <div class="card-body">
+            <div class="row g-3">
+
+                <div class="col-md-6">
+                    <small class="text-muted d-block">Kode Permintaan</small>
+                    <strong>{{ request.request_code }}</strong>
+                </div>
+
+                <div class="col-md-6">
+                    <small class="text-muted d-block">Tanggal Permintaan</small>
+                    <strong>
+                        {{ request.requested_at.strftime('%d-%m-%Y %H:%M') if request.requested_at else '-' }}
+                    </strong>
+                </div>
+
+                <div class="col-md-6">
+                    <small class="text-muted d-block">Nama Pemohon</small>
+                    <strong>
+                        {{ request.requester.full_name if request.requester else '-' }}
+                    </strong>
+                </div>
+
+                <div class="col-md-6">
+                    <small class="text-muted d-block">Ruangan Pemohon</small>
+                    <strong>
+                        {{ request.requester_room.room_name if request.requester_room else '-' }}
+                    </strong>
+                </div>
+
+                <div class="col-md-6">
+                    <small class="text-muted d-block">Jenis Permintaan</small>
+                    <strong>
+                        {% if request.request_type == 'DISTRIBUTION' %}
+                            Distribusi Aset
+                        {% elif request.request_type == 'RETURN' %}
+                            Pengembalian Aset
+                        {% else %}
+                            {{ request.request_type }}
+                        {% endif %}
+                    </strong>
+                </div>
+
+                <div class="col-md-6">
+                    <small class="text-muted d-block">Status</small>
+
+                    {% if request.status == 'PENDING' %}
+                        <span class="badge bg-warning text-dark">Menunggu</span>
+
+                    {% elif request.status == 'APPROVED' %}
+                        <span class="badge bg-primary">Disetujui</span>
+
+                    {% elif request.status == 'PARTIALLY_COMPLETED' %}
+                        <span class="badge bg-info text-dark">
+                            Sebagian Terpenuhi
+                        </span>
+
+                    {% elif request.status == 'COMPLETED' %}
+                        <span class="badge bg-success">Selesai</span>
+
+                    {% elif request.status == 'REJECTED' %}
+                        <span class="badge bg-danger">Ditolak</span>
+
+                    {% elif request.status == 'CANCELLED' %}
+                        <span class="badge bg-secondary">Dibatalkan</span>
+
+                    {% else %}
+                        <span class="badge bg-secondary">
+                            {{ request.status }}
+                        </span>
+                    {% endif %}
+                </div>
+
+                <div class="col-12">
+                    <small class="text-muted d-block">Alasan Permintaan</small>
+                    <p class="mb-0">
+                        {{ request.reason or '-' }}
+                    </p>
+                </div>
+
+                {% if request.admin_notes %}
+                <div class="col-12">
+                    <small class="text-muted d-block">Catatan Admin</small>
+                    <p class="mb-0">{{ request.admin_notes }}</p>
+                </div>
+                {% endif %}
+
+            </div>
+        </div>
+    </div>
+
+    <!-- Tindakan Permintaan Distribusi -->
+    {% if request.request_type == 'DISTRIBUTION' %}
+
+    <div class="card border-0 shadow-sm mb-4">
+        <div class="card-body">
+
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+
+                <div>
+                    <h6 class="fw-bold mb-1">Tindakan Permintaan</h6>
+                    <small class="text-muted">
+                        Pilih tindakan sesuai status permintaan.
+                    </small>
+                </div>
+
+                <div class="d-flex flex-wrap gap-2">
+
+                    {% if request.status == 'PENDING' %}
+
+                        <a href="{{ url_for(
+                            'admin.review_request',
+                            request_id=request.id
+                        ) }}"
+                           class="btn btn-primary">
+
+                            <i class="fa-solid fa-clipboard-check me-1"></i>
+                            Tinjau Permintaan
+                        </a>
+
+                    {% elif request.status == 'APPROVED' %}
+
+                        <a href="{{ url_for(
+                            'admin.distribute_request',
+                            request_id=request.id
+                        ) }}"
+                           class="btn btn-success">
+
+                            <i class="fa-solid fa-truck-fast me-1"></i>
+                            Distribusikan Aset
+                        </a>
+
+                    {% elif request.status == 'PARTIALLY_COMPLETED' %}
+
+                        <a href="{{ url_for(
+                            'admin.distribute_request',
+                            request_id=request.id
+                        ) }}"
+                           class="btn btn-warning">
+
+                            <i class="fa-solid fa-truck-fast me-1"></i>
+                            Lanjutkan Distribusi
+                        </a>
+
+                    {% elif request.status == 'COMPLETED' %}
+
+                        <span class="badge bg-success p-2">
+                            <i class="fa-solid fa-circle-check me-1"></i>
+                            Distribusi Selesai
+                        </span>
+
+                    {% elif request.status == 'REJECTED' %}
+
+                        <span class="badge bg-danger p-2">
+                            Permintaan Ditolak
+                        </span>
+
+                    {% elif request.status == 'CANCELLED' %}
+
+                        <span class="badge bg-secondary p-2">
+                            Permintaan Dibatalkan
+                        </span>
+
+                    {% endif %}
+
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    {% endif %}
+
+    <!-- Tindakan Pengembalian Aset -->
+    {% if request.request_type == 'RETURN' %}
+
+    <div class="card border-0 shadow-sm mb-4">
+        <div class="card-body">
+
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+
+                <div>
+                    <h6 class="fw-bold mb-1">Tindakan Pengembalian</h6>
+                    <small class="text-muted">
+                        Periksa kondisi aset sebelum menerima atau menolak pengembaliannya.
+                    </small>
+                </div>
+
+                <div class="d-flex flex-wrap gap-2">
+
+                    {% if request.status == 'PENDING' %}
+
+                        <a href="{{ url_for(
+                            'admin.inspect_return_request',
+                            request_id=request.id
+                        ) }}"
+                           class="btn btn-primary">
+
+                            <i class="fa-solid fa-clipboard-check me-1"></i>
+                            Periksa Pengembalian
+                        </a>
+
+                    {% elif request.status == 'COMPLETED' %}
+
+                        <span class="badge bg-success p-2">
+                            <i class="fa-solid fa-circle-check me-1"></i>
+                            Pengembalian Selesai
+                        </span>
+
+                    {% elif request.status == 'PARTIALLY_COMPLETED' %}
+
+                        <span class="badge bg-info text-dark p-2">
+                            Pengembalian Diproses Sebagian
+                        </span>
+
+                    {% elif request.status == 'REJECTED' %}
+
+                        <span class="badge bg-danger p-2">
+                            Pengembalian Ditolak
+                        </span>
+
+                    {% elif request.status == 'CANCELLED' %}
+
+                        <span class="badge bg-secondary p-2">
+                            Permintaan Dibatalkan
+                        </span>
+
+                    {% endif %}
+
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    {% endif %}
+
+    <!-- Detail Barang -->
+    <div class="card border-0 shadow-sm">
+
+        <div class="card-header bg-white py-3">
+            <h6 class="fw-bold mb-0">
+                <i class="fa-solid fa-boxes-stacked me-2"></i>
+                Rincian Barang yang Diminta
+            </h6>
+        </div>
+
+        <div class="card-body p-0">
+
+            {% if request.request_type == 'DISTRIBUTION' %}
+
+                {% set details = request.distribution_items %}
+
+                {% if details %}
+
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+
+                        <thead class="table-light">
+                            <tr>
+                                <th class="text-center">No.</th>
+                                <th>Nama Barang</th>
+                                <th class="text-center">Jumlah Diminta</th>
+                                <th class="text-center">Jumlah Disetujui</th>
+                                <th class="text-center">Jumlah Terpenuhi</th>
+                                <th class="text-center">Status</th>
+                                <th>Catatan</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            {% for detail in details %}
+                            <tr>
+
+                                <td class="text-center">
+                                    {{ loop.index }}
+                                </td>
+
+                                <td>
+                                    <strong>
+                                        {{ detail.item.item_name if detail.item else '-' }}
+                                    </strong>
+                                </td>
+
+                                <td class="text-center">
+                                    {{ detail.requested_qty }}
+                                </td>
+
+                                <td class="text-center">
+                                    {{ detail.approved_qty }}
+                                </td>
+
+                                <td class="text-center">
+                                    {{ detail.fulfilled_qty }}
+                                </td>
+
+                                <td class="text-center">
+
+                                    {% if detail.line_status == 'PENDING' %}
+                                        <span class="badge bg-warning text-dark">
+                                            Menunggu
+                                        </span>
+
+                                    {% elif detail.line_status == 'APPROVED' %}
+                                        <span class="badge bg-primary">
+                                            Disetujui
+                                        </span>
+
+                                    {% elif detail.line_status == 'PARTIALLY_FULFILLED' %}
+                                        <span class="badge bg-info text-dark">
+                                            Sebagian
+                                        </span>
+
+                                    {% elif detail.line_status == 'FULFILLED' %}
+                                        <span class="badge bg-success">
+                                            Terpenuhi
+                                        </span>
+
+                                    {% elif detail.line_status == 'REJECTED' %}
+                                        <span class="badge bg-danger">
+                                            Ditolak
+                                        </span>
+
+                                    {% else %}
+                                        <span class="badge bg-secondary">
+                                            {{ detail.line_status }}
+                                        </span>
+                                    {% endif %}
+
+                                </td>
+
+                                <td>{{ detail.notes or '-' }}</td>
+
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+
+                    </table>
+                </div>
+
+                {% else %}
+
+                    <div class="text-center py-5">
+                        <i class="fa-solid fa-box-open fa-2x text-muted mb-3"></i>
+                        <p class="text-muted mb-0">
+                            Belum ada rincian barang pada permintaan ini.
+                        </p>
+                    </div>
+
+                {% endif %}
+
+            {% elif request.request_type == 'RETURN' %}
+
+                {% set details = request.return_items %}
+
+                {% if details %}
+
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+
+                        <thead class="table-light">
+                            <tr>
+                                <th class="text-center">No.</th>
+                                <th>Nama Aset</th>
+                                <th>Nomor Inventaris</th>
+                                <th>Nomor Seri</th>
+                                <th class="text-center">Kondisi Dilaporkan</th>
+                                <th class="text-center">Kondisi Diterima</th>
+                                <th class="text-center">Status</th>
+                                <th>Catatan Admin</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            {% for detail in details %}
+                            <tr>
+
+                                <td class="text-center">
+                                    {{ loop.index }}
+                                </td>
+
+                                <td>
+                                    <strong>
+                                        {{ detail.asset.item.item_name
+                                           if detail.asset and detail.asset.item
+                                           else '-' }}
+                                    </strong>
+                                </td>
+
+                                <td>
+                                    {{ detail.asset.inventory_number
+                                       if detail.asset else '-' }}
+                                </td>
+
+                                <td>
+                                    {{ detail.asset.serial_number
+                                       if detail.asset and detail.asset.serial_number
+                                       else '-' }}
+                                </td>
+
+                                <td class="text-center">
+                                    {% if detail.reported_condition == 'good' %}
+                                        <span class="badge bg-success">Baik</span>
+
+                                    {% elif detail.reported_condition == 'needs_repair' %}
+                                        <span class="badge bg-warning text-dark">
+                                            Perlu Diperbaiki
+                                        </span>
+
+                                    {% elif detail.reported_condition == 'unusable' %}
+                                        <span class="badge bg-danger">
+                                            Tidak Dapat Digunakan
+                                        </span>
+
+                                    {% else %}
+                                        -
+                                    {% endif %}
+                                </td>
+
+                                <td class="text-center">
+                                    {% if detail.received_condition == 'good' %}
+                                        <span class="badge bg-success">Baik</span>
+
+                                    {% elif detail.received_condition == 'needs_repair' %}
+                                        <span class="badge bg-warning text-dark">
+                                            Perlu Diperbaiki
+                                        </span>
+
+                                    {% elif detail.received_condition == 'unusable' %}
+                                        <span class="badge bg-danger">
+                                            Tidak Dapat Digunakan
+                                        </span>
+
+                                    {% else %}
+                                        -
+                                    {% endif %}
+                                </td>
+
+                                <td class="text-center">
+                                    {% if detail.line_status == 'PENDING' %}
+                                        <span class="badge bg-warning text-dark">
+                                            Menunggu Pemeriksaan
+                                        </span>
+
+                                    {% elif detail.line_status == 'RECEIVED' %}
+                                        <span class="badge bg-success">
+                                            Diterima
+                                        </span>
+
+                                    {% elif detail.line_status == 'REJECTED' %}
+                                        <span class="badge bg-danger">
+                                            Ditolak
+                                        </span>
+
+                                    {% else %}
+                                        <span class="badge bg-secondary">
+                                            {{ detail.line_status }}
+                                        </span>
+                                    {% endif %}
+                                </td>
+
+                                <td>
+                                    {{ detail.admin_note or '-' }}
+                                </td>
+
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+
+                    </table>
+                </div>
+
+                {% else %}
+
+                    <div class="text-center py-5">
+                        <i class="fa-solid fa-box-open fa-2x text-muted mb-3"></i>
+                        <p class="text-muted mb-0">
+                            Belum ada rincian aset pada permintaan pengembalian ini.
+                        </p>
+                    </div>
+
+                {% endif %}
+
+            {% endif %}
+
+        </div>
+    </div>
+
+</div>
+{% endblock %}

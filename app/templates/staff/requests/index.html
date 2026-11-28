@@ -1,0 +1,531 @@
+
+{% extends "base.html" %}
+
+{% block title %}Riwayat Permintaan Aset | Inventaris Kominfo{% endblock %}
+
+{% block content %}
+
+<div class="container-fluid py-4">
+
+    <!-- PAGE HEADING -->
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+
+        <div>
+            <span class="text-primary fw-semibold small">
+                LAYANAN STAFF / PERMINTAAN ASET
+            </span>
+
+            <h2 class="fw-bold mb-1">
+                Riwayat Permintaan Aset
+            </h2>
+
+            <p class="text-muted mb-0">
+                Pantau dan klasifikasikan seluruh pengajuan permintaan serta pengembalian aset Anda.
+            </p>
+        </div>
+
+        <div class="d-flex flex-wrap gap-2">
+
+            <a href="{{ url_for('staff.create_request') }}"
+               class="btn btn-primary">
+
+                <i class="fa-solid fa-plus me-2"></i>
+                Ajukan Permintaan
+
+            </a>
+
+            <a href="{{ url_for('staff.create_return_request') }}"
+               class="btn btn-outline-primary">
+
+                <i class="fa-solid fa-rotate-left me-2"></i>
+                Ajukan Pengembalian
+
+            </a>
+
+        </div>
+
+    </div>
+
+
+    <!-- SUMMARY -->
+    <div class="row g-3 mb-4">
+
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+
+                    <div class="d-flex justify-content-between align-items-center">
+
+                        <div>
+                            <p class="text-muted small mb-1">
+                                Total Permintaan
+                            </p>
+
+                            <h3 class="fw-bold mb-0">
+                                {{ total_requests }}
+                            </h3>
+                        </div>
+
+                        <div class="rounded-3 bg-primary bg-opacity-10 text-primary p-3">
+                            <i class="fa-solid fa-file-lines fs-4"></i>
+                        </div>
+
+                    </div>
+
+                </div>
+            </div>
+        </div>
+
+
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+
+                    <div class="d-flex justify-content-between align-items-center">
+
+                        <div>
+                            <p class="text-muted small mb-1">
+                                Menunggu Pemeriksaan
+                            </p>
+
+                            <h3 class="fw-bold mb-0">
+                                {{ status_counts['PENDING'] }}
+                            </h3>
+                        </div>
+
+                        <div class="rounded-3 bg-warning bg-opacity-10 text-warning p-3">
+                            <i class="fa-solid fa-clock fs-4"></i>
+                        </div>
+
+                    </div>
+
+                </div>
+            </div>
+        </div>
+
+
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+
+                    <div class="d-flex justify-content-between align-items-center">
+
+                        <div>
+                            <p class="text-muted small mb-1">
+                                Selesai
+                            </p>
+
+                            <h3 class="fw-bold mb-0">
+                                {{ status_counts['COMPLETED'] }}
+                            </h3>
+                        </div>
+
+                        <div class="rounded-3 bg-success bg-opacity-10 text-success p-3">
+                            <i class="fa-solid fa-circle-check fs-4"></i>
+                        </div>
+
+                    </div>
+
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+
+    <!-- CLASSIFICATION SUMMARY -->
+    <div class="card border-0 shadow-sm mb-4">
+
+        <div class="card-body">
+
+            <h6 class="fw-semibold mb-3">
+                <i class="fa-solid fa-layer-group text-primary me-2"></i>
+                Klasifikasi Status Permintaan
+            </h6>
+
+            <div class="d-flex flex-wrap gap-2">
+
+                {% for status, label in status_labels.items() %}
+
+                    <a href="{{ url_for(
+                        'staff.requests',
+                        status=status,
+                        q=search_term or None
+                    ) }}"
+                       class="btn btn-sm {% if selected_status == status %}btn-primary{% else %}btn-outline-secondary{% endif %}">
+
+                        {{ label }}
+
+                        <span class="badge {% if selected_status == status %}bg-light text-primary{% else %}bg-secondary{% endif %} ms-1">
+                            {{ status_counts[status] }}
+                        </span>
+
+                    </a>
+
+                {% endfor %}
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- FILTER -->
+    <div class="card border-0 shadow-sm mb-4">
+
+        <div class="card-body">
+
+            <form method="GET"
+                  action="{{ url_for('staff.requests') }}">
+
+                <div class="row g-3 align-items-end">
+
+                    <div class="col-md-5">
+
+                        <label for="searchRequest"
+                               class="form-label fw-semibold small">
+
+                            Cari Kode Permintaan
+
+                        </label>
+
+                        <input type="text"
+                               id="searchRequest"
+                               name="q"
+                               class="form-control"
+                               placeholder="Masukkan kode permintaan..."
+                               value="{{ search_term }}"
+                               maxlength="100">
+
+                    </div>
+
+
+                    <div class="col-md-4">
+
+                        <label for="statusFilter"
+                               class="form-label fw-semibold small">
+
+                            Filter Status
+
+                        </label>
+
+                        <select name="status"
+                                id="statusFilter"
+                                class="form-select">
+
+                            <option value="">
+                                Semua Status
+                            </option>
+
+                            {% for status, label in status_labels.items() %}
+
+                                <option value="{{ status }}"
+                                    {% if selected_status == status %}selected{% endif %}>
+
+                                    {{ label }}
+
+                                </option>
+
+                            {% endfor %}
+
+                        </select>
+
+                    </div>
+
+
+                    <div class="col-md-3 d-flex gap-2">
+
+                        <button type="submit"
+                                class="btn btn-primary flex-grow-1">
+
+                            <i class="fa-solid fa-filter me-1"></i>
+                            Filter
+
+                        </button>
+
+                        <a href="{{ url_for('staff.requests') }}"
+                           class="btn btn-outline-secondary"
+                           title="Reset filter">
+
+                            <i class="fa-solid fa-rotate-left"></i>
+
+                        </a>
+
+                    </div>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+
+    <!-- REQUEST TABLE -->
+    <div class="card border-0 shadow-sm">
+
+        <div class="card-header bg-white py-3">
+
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+
+                <h5 class="fw-semibold mb-0">
+
+                    <i class="fa-solid fa-list-check text-primary me-2"></i>
+                    Daftar Permintaan
+
+                </h5>
+
+                <span class="text-muted small">
+                    {{ requests|length }} data ditemukan
+                </span>
+
+            </div>
+
+        </div>
+
+
+        <div class="card-body p-0">
+
+            {% if requests %}
+
+                <div class="table-responsive">
+
+                    <table class="table table-hover align-middle mb-0">
+
+                        <thead class="table-light">
+
+                            <tr>
+                                <th class="ps-4">No.</th>
+                                <th>Kode Permintaan</th>
+                                <th>Jenis Permintaan</th>
+                                <th>Tanggal</th>
+                                <th>Jumlah Item</th>
+                                <th>Status</th>
+                                <th>Alasan</th>
+                                <th class="pe-4 text-center">Aksi</th>
+                            </tr>
+
+                        </thead>
+
+
+                        <tbody>
+
+                            {% for request in requests %}
+
+                                <tr>
+
+                                    <!-- NUMBER -->
+                                    <td class="ps-4">
+                                        {{ loop.index }}
+                                    </td>
+
+
+                                    <!-- REQUEST CODE -->
+                                    <td>
+                                        <span class="fw-semibold text-primary">
+                                            {{ request.request_code }}
+                                        </span>
+                                    </td>
+
+
+                                    <!-- REQUEST TYPE -->
+                                    <td>
+
+                                        {% if request.request_type == 'DISTRIBUTION' %}
+
+                                            <span class="badge bg-primary bg-opacity-10 text-primary border border-primary border-opacity-25 px-2 py-2">
+                                                <i class="fa-solid fa-box-open me-1"></i>
+                                                Pengajuan Aset
+                                            </span>
+
+                                        {% elif request.request_type == 'RETURN' %}
+
+                                            <span class="badge bg-warning bg-opacity-10 text-warning-emphasis border border-warning border-opacity-25 px-2 py-2">
+                                                <i class="fa-solid fa-rotate-left me-1"></i>
+                                                Pengembalian Aset
+                                            </span>
+
+                                        {% else %}
+
+                                            <span class="badge bg-secondary">
+                                                {{ request.request_type }}
+                                            </span>
+
+                                        {% endif %}
+
+                                    </td>
+
+
+                                    <!-- DATE -->
+                                    <td>
+                                        <div class="small">
+                                            {{ request.requested_at.strftime('%d-%m-%Y') }}
+                                        </div>
+
+                                        <div class="text-muted small">
+                                            {{ request.requested_at.strftime('%H:%M') }}
+                                        </div>
+                                    </td>
+
+
+                                    <!-- ITEM COUNT -->
+                                    <td>
+
+                                        {% if request.request_type == 'DISTRIBUTION' %}
+
+                                            <span class="badge bg-light text-dark border">
+                                                {{ request.distribution_items|length }}
+                                                jenis barang
+                                            </span>
+
+                                        {% elif request.request_type == 'RETURN' %}
+
+                                            <span class="badge bg-light text-dark border">
+                                                {{ request.return_items|length }}
+                                                aset
+                                            </span>
+
+                                        {% else %}
+
+                                            <span class="badge bg-light text-dark border">
+                                                -
+                                            </span>
+
+                                        {% endif %}
+
+                                    </td>
+
+
+                                    <!-- STATUS -->
+                                    <td>
+
+                                        <span class="badge {{ status_badge_classes.get(request.status, 'bg-secondary') }}">
+                                            {{ status_labels.get(request.status, request.status) }}
+                                        </span>
+
+                                    </td>
+
+
+                                    <!-- REASON -->
+                                    <td>
+                                        <span title="{{ request.reason or '-' }}">
+                                            {{ (request.reason or '-')|truncate(55, True, '...') }}
+                                        </span>
+                                    </td>
+
+
+                                    <!-- ACTION -->
+                                    <td class="pe-4 text-center">
+
+                                        {% if request.request_type == 'DISTRIBUTION' %}
+
+                                            <a href="{{ url_for(
+                                                'staff.request_detail',
+                                                request_id=request.id
+                                            ) }}"
+                                               class="btn btn-sm btn-outline-primary">
+
+                                                <i class="fa-solid fa-eye me-1"></i>
+                                                Detail
+
+                                            </a>
+
+                                        {% elif request.request_type == 'RETURN' %}
+
+                                            <a href="{{ url_for(
+                                                'staff.return_request_detail',
+                                                request_id=request.id
+                                            ) }}"
+                                               class="btn btn-sm btn-outline-warning">
+
+                                                <i class="fa-solid fa-eye me-1"></i>
+                                                Detail
+
+                                            </a>
+
+                                        {% endif %}
+
+                                    </td>
+
+                                </tr>
+
+                            {% endfor %}
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            {% else %}
+
+                <div class="text-center py-5 px-3">
+
+                    <div class="mb-3">
+                        <i class="fa-solid fa-folder-open text-muted opacity-50"
+                           style="font-size: 3rem;"></i>
+                    </div>
+
+                    {% if search_term or selected_status %}
+
+                        <h5 class="fw-semibold">
+                            Data Tidak Ditemukan
+                        </h5>
+
+                        <p class="text-muted mb-3">
+                            Tidak ada permintaan yang sesuai dengan klasifikasi atau pencarian tersebut.
+                        </p>
+
+                        <a href="{{ url_for('staff.requests') }}"
+                           class="btn btn-outline-primary">
+
+                            <i class="fa-solid fa-rotate-left me-2"></i>
+                            Reset Filter
+
+                        </a>
+
+                    {% else %}
+
+                        <h5 class="fw-semibold">
+                            Belum Ada Permintaan
+                        </h5>
+
+                        <p class="text-muted mb-3">
+                            Anda belum pernah mengajukan permintaan atau pengembalian aset.
+                        </p>
+
+                        <div class="d-flex flex-wrap justify-content-center gap-2">
+
+                            <a href="{{ url_for('staff.create_request') }}"
+                               class="btn btn-primary">
+
+                                <i class="fa-solid fa-plus me-2"></i>
+                                Ajukan Permintaan
+
+                            </a>
+
+                            <a href="{{ url_for('staff.create_return_request') }}"
+                               class="btn btn-outline-primary">
+
+                                <i class="fa-solid fa-rotate-left me-2"></i>
+                                Ajukan Pengembalian
+
+                            </a>
+
+                        </div>
+
+                    {% endif %}
+
+                </div>
+
+            {% endif %}
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

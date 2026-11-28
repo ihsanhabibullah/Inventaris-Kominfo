@@ -1,0 +1,324 @@
+
+{% extends "base.html" %}
+
+{% block title %}Detail Pengembalian Aset | Inventaris Kominfo{% endblock %}
+
+{% block content %}
+
+<div class="container-fluid py-4">
+
+    <!-- HEADER -->
+    <div class="d-flex flex-wrap justify-content-between
+                align-items-center gap-3 mb-4">
+
+        <div>
+            <span class="text-primary fw-semibold small">
+                LAYANAN STAFF / RIWAYAT PERMINTAAN
+            </span>
+
+            <h2 class="fw-bold mb-1">Detail Pengembalian Aset</h2>
+
+            <p class="text-muted mb-0">
+                Informasi lengkap pengajuan pengembalian aset Anda.
+            </p>
+        </div>
+
+        <a href="{{ url_for('staff.requests') }}"
+           class="btn btn-light border">
+            <i class="fa-solid fa-arrow-left me-2"></i>
+            Kembali
+        </a>
+
+    </div>
+
+
+    <!-- REQUEST INFORMATION -->
+    <div class="card border-0 shadow-sm mb-4">
+
+        <div class="card-header bg-white py-3">
+            <h5 class="fw-semibold mb-0">
+                <i class="fa-solid fa-file-lines text-primary me-2"></i>
+                Informasi Pengajuan
+            </h5>
+        </div>
+
+        <div class="card-body">
+
+            <div class="row g-4">
+
+                <!-- KODE PERMINTAAN -->
+                <div class="col-md-6">
+                    <label class="text-muted small">
+                        Kode Pengembalian
+                    </label>
+
+                    <div class="fw-semibold text-primary">
+                        {{ request.request_code }}
+                    </div>
+                </div>
+
+                <!-- TANGGAL -->
+                <div class="col-md-6">
+                    <label class="text-muted small">
+                        Tanggal Pengajuan
+                    </label>
+
+                    <div class="fw-semibold">
+                        {% if request.requested_at %}
+                            {{ request.requested_at.strftime('%d-%m-%Y %H:%M') }}
+                        {% else %}
+                            -
+                        {% endif %}
+                    </div>
+                </div>
+
+                <!-- RUANGAN -->
+                <div class="col-md-6">
+                    <label class="text-muted small">
+                        Ruangan Pemohon
+                    </label>
+
+                    <div class="fw-semibold">
+                        {{ request.requester_room.room_name
+                           if request.requester_room else '-' }}
+                    </div>
+                </div>
+
+                <!-- STATUS PENGAJUAN -->
+                <div class="col-md-6">
+                    <label class="text-muted small">
+                        Status Pengajuan
+                    </label>
+
+                    <div>
+                        {% if request.status == 'PENDING' %}
+                            <span class="badge bg-warning text-dark">
+                                Menunggu Pemeriksaan
+                            </span>
+
+                        {% elif request.status == 'APPROVED' %}
+                            <span class="badge bg-info text-dark">
+                                Disetujui
+                            </span>
+
+                        {% elif request.status == 'PARTIALLY_COMPLETED' %}
+                            <span class="badge bg-primary">
+                                Selesai Sebagian
+                            </span>
+
+                        {% elif request.status == 'COMPLETED' %}
+                            <span class="badge bg-success">
+                                Selesai
+                            </span>
+
+                        {% elif request.status == 'REJECTED' %}
+                            <span class="badge bg-danger">
+                                Ditolak
+                            </span>
+
+                        {% elif request.status == 'CANCELLED' %}
+                            <span class="badge bg-secondary">
+                                Dibatalkan
+                            </span>
+
+                        {% else %}
+                            <span class="badge bg-secondary">
+                                {{ request.status or '-' }}
+                            </span>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <!-- ALASAN -->
+                <div class="col-12">
+                    <label class="text-muted small">
+                        Alasan Pengembalian
+                    </label>
+
+                    <div class="p-3 bg-light rounded-3">
+                        {{ request.reason or '-' }}
+                    </div>
+                </div>
+
+                <!-- CATATAN ADMIN -->
+                {% if request.admin_notes %}
+                <div class="col-12">
+                    <label class="text-muted small">
+                        Catatan Admin
+                    </label>
+
+                    <div class="p-3 bg-light rounded-3">
+                        {{ request.admin_notes }}
+                    </div>
+                </div>
+                {% endif %}
+
+            </div>
+
+        </div>
+    </div>
+
+
+    <!-- RETURN ITEM DETAILS -->
+    <div class="card border-0 shadow-sm">
+
+        <div class="card-header bg-white py-3">
+            <h5 class="fw-semibold mb-0">
+                <i class="fa-solid fa-boxes-stacked text-primary me-2"></i>
+                Rincian Aset yang Dikembalikan
+            </h5>
+        </div>
+
+        <div class="card-body p-0">
+
+            <div class="table-responsive">
+
+                <table class="table table-hover align-middle mb-0">
+
+                    <thead class="table-light">
+                        <tr>
+                            <th class="ps-4">No.</th>
+                            <th>Nomor Inventaris</th>
+                            <th>Nama Barang</th>
+                            <th>Kondisi Dilaporkan</th>
+                            <th>Kondisi Pemeriksaan</th>
+                            <th>Status</th>
+                            <th class="pe-4">Catatan Admin</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for detail in request.return_items %}
+
+                        <tr>
+
+                            <!-- NOMOR -->
+                            <td class="ps-4">
+                                {{ loop.index }}
+                            </td>
+
+                            <!-- NOMOR INVENTARIS -->
+                            <td class="fw-semibold text-primary">
+                                {{ detail.asset.inventory_number
+                                   if detail.asset else '-' }}
+                            </td>
+
+                            <!-- NAMA BARANG -->
+                            <td>
+                                {% if detail.asset and detail.asset.item %}
+                                    {{ detail.asset.item.item_name }}
+                                {% else %}
+                                    -
+                                {% endif %}
+                            </td>
+
+                            <!-- KONDISI DILAPORKAN STAFF -->
+                            <td>
+                                {% if detail.reported_condition == 'good' %}
+                                    <span class="badge bg-success">
+                                        Baik
+                                    </span>
+
+                                {% elif detail.reported_condition == 'needs_repair' %}
+                                    <span class="badge bg-warning text-dark">
+                                        Perlu Diperbaiki
+                                    </span>
+
+                                {% elif detail.reported_condition == 'unusable' %}
+                                    <span class="badge bg-danger">
+                                        Tidak Dapat Digunakan
+                                    </span>
+
+                                {% else %}
+                                    <span class="badge bg-secondary">
+                                        {{ detail.reported_condition or '-' }}
+                                    </span>
+                                {% endif %}
+                            </td>
+
+                            <!-- KONDISI PEMERIKSAAN ADMIN -->
+                            <td>
+                                {% if detail.received_condition == 'good' %}
+                                    <span class="badge bg-success">
+                                        Baik
+                                    </span>
+
+                                {% elif detail.received_condition == 'needs_repair' %}
+                                    <span class="badge bg-warning text-dark">
+                                        Perlu Diperbaiki
+                                    </span>
+
+                                {% elif detail.received_condition == 'unusable' %}
+                                    <span class="badge bg-danger">
+                                        Tidak Dapat Digunakan
+                                    </span>
+
+                                {% else %}
+                                    <span class="text-muted">
+                                        Belum diperiksa
+                                    </span>
+                                {% endif %}
+                            </td>
+
+                            <!-- STATUS PER ASET -->
+                            <td>
+                                {% if detail.line_status == 'PENDING' %}
+                                    <span class="badge bg-warning text-dark">
+                                        Menunggu Pemeriksaan
+                                    </span>
+
+                                {% elif detail.line_status == 'RECEIVED' %}
+                                    <span class="badge bg-success">
+                                        Diterima
+                                    </span>
+
+                                {% elif detail.line_status == 'REJECTED' %}
+                                    <span class="badge bg-danger">
+                                        Ditolak
+                                    </span>
+
+                                {% else %}
+                                    <span class="badge bg-secondary">
+                                        {{ detail.line_status or '-' }}
+                                    </span>
+                                {% endif %}
+                            </td>
+
+                            <!-- CATATAN ADMIN -->
+                            <td class="pe-4">
+                                {{ detail.admin_note or '-' }}
+                            </td>
+
+                        </tr>
+
+                        {% else %}
+
+                        <tr>
+                            <td colspan="7"
+                                class="text-center py-4 text-muted">
+
+                                <i class="fa-solid fa-box-open fa-2x mb-2"></i>
+
+                                <div>
+                                    Belum ada rincian aset pengembalian.
+                                </div>
+
+                            </td>
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

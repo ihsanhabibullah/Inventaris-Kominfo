@@ -146,17 +146,16 @@
 
             <!-- ACTION BUTTONS -->
             <div class="d-flex flex-wrap justify-content-end gap-2">
-
+                
                 <a href="{{ url_for('admin.rooms') }}"
                    class="btn btn-light border px-4">
                     Batal
                 </a>
-
-                {{ form.submit(
-                    class="btn btn-primary px-4",
-                    value="Simpan Ruangan"
-                ) }}
-
+                    
+               <button type="submit" class="btn btn-primary px-4">
+    <i class="fa-solid fa-floppy-disk me-2"></i>
+    Simpan Perubahan
+</button>
             </div>
 
         </form>
@@ -165,3 +164,4 @@
 
 </div>
 {% endblock %}
+

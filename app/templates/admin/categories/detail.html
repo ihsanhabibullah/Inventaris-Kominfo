@@ -1,0 +1,172 @@
+
+{% extends "base.html" %}
+
+{% block title %}Detail Kategori - Inventaris Kominfo{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+
+    <!-- Header halaman -->
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+        <div>
+            <h4 class="fw-bold mb-1">Detail Kategori</h4>
+            <p class="text-muted mb-0">
+                Informasi kategori dan jenis barang yang terdaftar.
+            </p>
+        </div>
+
+        <a href="{{ url_for('admin.categories') }}"
+           class="btn btn-outline-secondary">
+            <i class="fas fa-arrow-left me-2"></i>
+            Kembali
+        </a>
+    </div>
+
+    <!-- Informasi kategori -->
+    <div class="card border-0 shadow-sm mb-4">
+        <div class="card-body p-4">
+            <div class="row g-4 align-items-center">
+
+                <div class="col-md-8">
+                    <div class="text-muted small mb-2">
+                        NAMA KATEGORI
+                    </div>
+
+                    <h4 class="fw-bold mb-2">
+                        {{ category.category_name }}
+                    </h4>
+
+                    <p class="text-muted mb-0">
+                        {{ category.description or 'Tidak ada deskripsi kategori.' }}
+                    </p>
+                </div>
+
+                <div class="col-md-4">
+                    <div class="rounded-3 bg-light p-3 text-center">
+                        <div class="text-muted small mb-1">
+                            TOTAL JENIS BARANG
+                        </div>
+                        <h3 class="fw-bold mb-0">
+                            {{ items|length }}
+                        </h3>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- Daftar jenis barang -->
+    <div class="card border-0 shadow-sm">
+
+        <div class="card-header bg-white border-0 p-4">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+                <div>
+                    <h5 class="fw-bold mb-1">Daftar Jenis Barang</h5>
+                    <p class="text-muted small mb-0">
+                        Seluruh jenis barang yang termasuk kategori ini.
+                    </p>
+                </div>
+
+                <a href="{{ url_for('admin.create_item') }}"
+                   class="btn btn-primary btn-sm">
+                    <i class="fas fa-plus me-1"></i>
+                    Tambah Barang
+                </a>
+            </div>
+        </div>
+
+        <div class="card-body p-0">
+
+            {% if items %}
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+
+                    <thead class="table-light">
+                        <tr>
+                            <th class="ps-4">No.</th>
+                            <th>Kode Barang</th>
+                            <th>Nama Barang</th>
+                            <th>Merek / Model</th>
+                            <th class="text-center">Total Aset</th>
+                            <th class="text-center">Status</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for item, asset_count in items %}
+                        <tr>
+                            <td class="ps-4">
+                                {{ loop.index }}
+                            </td>
+
+                            <td>
+                                <span class="fw-semibold">
+                                    {{ item.item_code }}
+                                </span>
+                            </td>
+
+                            <td>
+                                <div class="fw-semibold">
+                                    {{ item.item_name }}
+                                </div>
+                            </td>
+
+                            <td>
+                                {{ item.brand or '-' }}
+                                {% if item.model %}
+                                    <div class="small text-muted">
+                                        {{ item.model }}
+                                    </div>
+                                {% endif %}
+                            </td>
+
+                            <td class="text-center">
+                                <span class="badge bg-primary-subtle text-primary px-3 py-2">
+                                    {{ asset_count }} unit
+                                </span>
+                            </td>
+
+                            <td class="text-center">
+                                {% if item.is_active %}
+                                    <span class="badge bg-success-subtle text-success">
+                                        Aktif
+                                    </span>
+                                {% else %}
+                                    <span class="badge bg-secondary-subtle text-secondary">
+                                        Nonaktif
+                                    </span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+
+                </table>
+            </div>
+
+            {% else %}
+            <div class="text-center py-5">
+                <i class="fas fa-box-open fa-3x text-muted mb-3"></i>
+
+                <h6 class="fw-bold">
+                    Belum Ada Jenis Barang
+                </h6>
+
+                <p class="text-muted small mb-3">
+                    Belum ada jenis barang yang terdaftar dalam kategori ini.
+                </p>
+
+                <a href="{{ url_for('admin.create_item') }}"
+                   class="btn btn-primary btn-sm">
+                    <i class="fas fa-plus me-1"></i>
+                    Tambah Jenis Barang
+                </a>
+            </div>
+            {% endif %}
+
+        </div>
+    </div>
+
+</div>
+{% endblock %}

@@ -1,3 +1,4 @@
+
 {% extends "base.html" %}
 
 {% block title %}Dashboard Admin | Inventaris Kominfo{% endblock %}
@@ -26,10 +27,11 @@
                 <span class="stat-caption">INVENTARIS</span>
             </div>
             <p>Total Aset</p>
-            <h2>—</h2>
-            <small>Menunggu integrasi data aset</small>
+            <h2>{{ active_assets_count }}</h2>
+            <small>Aset dengan status aktif</small>
         </article>
     </div>
+
     <div class="col-md-6 col-xl-3">
         <article class="stat-card stat-card--teal">
             <div class="stat-card-top">
@@ -37,10 +39,11 @@
                 <span class="stat-caption">LOKASI</span>
             </div>
             <p>Total Ruangan</p>
-            <h2>—</h2>
-            <small>Menunggu integrasi data ruangan</small>
+            <h2>{{ active_rooms_count }}</h2>
+            <small>Ruangan dengan status aktif</small>
         </article>
     </div>
+
     <div class="col-md-6 col-xl-3">
         <article class="stat-card stat-card--steel">
             <div class="stat-card-top">
@@ -48,10 +51,11 @@
                 <span class="stat-caption">PENGGUNA</span>
             </div>
             <p>Total Staff</p>
-            <h2>—</h2>
-            <small>Menunggu integrasi data pengguna</small>
+            <h2>{{ active_staff_count }}</h2>
+            <small>Akun staff aktif</small>
         </article>
     </div>
+
     <div class="col-md-6 col-xl-3">
         <article class="stat-card stat-card--amber">
             <div class="stat-card-top">
@@ -59,8 +63,8 @@
                 <span class="stat-caption">TRANSAKSI</span>
             </div>
             <p>Permintaan Pending</p>
-            <h2>—</h2>
-            <small>Menunggu integrasi data permintaan</small>
+            <h2>{{ pending_requests_count }}</h2>
+            <small>Menunggu pemeriksaan admin</small>
         </article>
     </div>
 </section>
@@ -70,13 +74,14 @@
         <div>
             <span class="panel-eyebrow">RINGKASAN SISTEM</span>
             <h2>Selamat bekerja</h2>
-            <p>Modul pengelolaan akan diaktifkan bertahap setelah setiap proses bisnis selesai diuji.</p>
+            <p>Modul pengelolaan inventaris dapat dipantau melalui statistik yang diperbarui berdasarkan data database.</p>
         </div>
         <span class="panel-heading-icon"><i class="fa-solid fa-chart-line"></i></span>
     </div>
+
     <div class="notice-strip">
         <i class="fa-solid fa-circle-info"></i>
-        <span>Angka statistik belum ditampilkan karena dashboard belum dihubungkan ke query database.</span>
+        <span>Statistik dashboard menampilkan jumlah aset, ruangan, staff aktif, dan permintaan yang masih menunggu pemeriksaan.</span>
     </div>
 </section>
 {% endblock %}

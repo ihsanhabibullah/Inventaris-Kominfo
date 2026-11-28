@@ -1,4 +1,5 @@
-from flask import Flask, render_template, redirect, url_for
+
+from flask import Flask, render_template, redirect, url_for, abort
 from flask_login import current_user
 
 from config import Config
@@ -31,22 +32,29 @@ def create_app():
     app = Flask(__name__)
     app.config.from_object(Config)
 
+    # Inisialisasi ekstensi
     db.init_app(app)
     login_manager.init_app(app)
     csrf.init_app(app)
 
+    # Konfigurasi Flask-Login
     login_manager.login_view = "auth.login"
     login_manager.login_message = "Silakan login terlebih dahulu."
     login_manager.login_message_category = "warning"
 
+    # Registrasi blueprint
     app.register_blueprint(auth_bp)
     app.register_blueprint(admin_bp)
     app.register_blueprint(staff_bp)
 
+    # Root route
     @app.route("/")
     def index():
         if not current_user.is_authenticated:
             return redirect(url_for("auth.login"))
+
+        if not current_user.is_active:
+            abort(403)
 
         if current_user.role == "admin":
             return redirect(url_for("admin.dashboard"))
@@ -54,8 +62,9 @@ def create_app():
         if current_user.role == "staff":
             return redirect(url_for("staff.dashboard"))
 
-        return redirect(url_for("auth.login"))
+        abort(403)
 
+    # Error handler 403
     @app.errorhandler(403)
     def forbidden(error):
         return render_template("errors/403.html"), 403

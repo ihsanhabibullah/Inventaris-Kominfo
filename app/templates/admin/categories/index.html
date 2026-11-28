@@ -108,6 +108,19 @@
 
                                 <div class="d-flex justify-content-center gap-2 flex-wrap">
 
+                                    <!-- DETAIL -->
+                                    <a href="{{ url_for(
+                                        'admin.category_detail',
+                                        category_id=category.id
+                                    ) }}"
+                                       class="btn btn-sm btn-outline-info"
+                                       title="Detail Kategori">
+
+                                        <i class="fa-solid fa-eye me-1"></i>
+                                        Detail
+
+                                    </a>
+
                                     <!-- EDIT -->
                                     <a href="{{ url_for(
                                         'admin.edit_category',

@@ -64,11 +64,11 @@
                             </td>
 
                             <td>
-                                {{ request.requester.full_name }}
+                                {{ request.requester.full_name if request.requester else '-' }}
                             </td>
 
                             <td>
-                                {{ request.requester_room.room_name }}
+                                {{ request.requester_room.room_name if request.requester_room else '-' }}
                             </td>
 
                             <td>
@@ -76,9 +76,13 @@
                                     <span class="badge text-bg-primary">
                                         Distribusi
                                     </span>
-                                {% else %}
+                                {% elif request.request_type == "RETURN" %}
                                     <span class="badge text-bg-info">
                                         Pengembalian
+                                    </span>
+                                {% else %}
+                                    <span class="badge text-bg-secondary">
+                                        {{ request.request_type }}
                                     </span>
                                 {% endif %}
                             </td>
@@ -126,16 +130,15 @@
                             </td>
 
                             <td class="text-center">
-                                <button
-                                    type="button"
+                                <a
+                                    href="{{ url_for('admin.request_detail', request_id=request.id) }}"
                                     class="btn btn-sm btn-outline-primary"
-                                    disabled
-                                    title="Detail akan diaktifkan pada tahap berikutnya">
+                                    title="Lihat Detail Permintaan">
 
                                     <i class="fa-solid fa-eye me-1"></i>
                                     Detail
 
-                                </button>
+                                </a>
                             </td>
                         </tr>
 
